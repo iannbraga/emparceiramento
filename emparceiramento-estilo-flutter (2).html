@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#14532d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TorneioPro" />
+  <meta name="application-name" content="TorneioPro" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"TorneioPro","short_name":"TorneioPro","display":"standalone","orientation":"any","background_color":"#14532d","theme_color":"#14532d","start_url":"."}' />
+  <title>TorneioPro</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    // Tema acompanha o sistema (claro/escuro), como no protótipo
+    (function () {
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      function aplicar() { document.documentElement.setAttribute("data-bs-theme", mq.matches ? "dark" : "light"); }
+      aplicar();
+      if (mq.addEventListener) mq.addEventListener("change", aplicar);
+    })();
+  </script>
+  <style>
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1050;
+      background: rgba(0, 0, 0, 0.78);
+      overflow-y: auto;
+      padding: 2rem 1rem;
+    }
+
+    .modal-overlay .modal-dialog {
+      position: relative;
+      margin: 0 auto;
+      width: 100%;
+      pointer-events: auto;
+    }
+
+    .rating-up {
+      color: #28a745;
+    }
+
+    .rating-down {
+      color: #dc3545;
+    }
+
+    .rating-eq {
+      color: #6c757d;
+    }
+
+    canvas {
+      max-width: 100%;
+    }
+
+    .jogador-card:hover {
+      background: rgba(255, 255, 255, .04) !important;
+      cursor: pointer;
+    }
+
+    .rodada-tiebreak {
+      background: rgba(255, 193, 7, 0.08);
+      border-color: rgba(255, 193, 7, 0.4) !important;
+    }
+
+    .cross-table .sticky-col {
+      position: sticky;
+      background: #212529;
+      z-index: 1;
+    }
+
+    .cross-table .col-n {
+      left: 0;
+      min-width: 34px;
+    }
+
+    .cross-table .col-nome {
+      left: 34px;
+      min-width: 150px;
+      white-space: nowrap;
+    }
+
+    .cross-wrap {
+      max-height: 75vh;
+    }
+
+    /* ═══════════ TEMA "FLUTTER" (do protótipo mobile) ═══════════ */
+    :root {
+      --bg: #eef0ea; --surface: #ffffff; --surface-2: #f5f6f2; --ink: #17211a;
+      --muted: #68736b; --line: #dfe4dc; --primary: #14532d; --primary-2: #0d3b20;
+      --on-primary: #ffffff; --accent: #FACC15; --green-soft: #e2f2e7;
+      --yellow-soft: #fff6c9; --gray-soft: #eceeeb; --red-soft: #fde8e8; --red-ink: #8b2626;
+      --shadow: 0 6px 18px rgba(20, 40, 28, .07);
+      --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+    }
+    [data-bs-theme="dark"] {
+      --bg: #101713; --surface: #1a231d; --surface-2: #222e27; --ink: #f1f4f0;
+      --muted: #a7b2aa; --line: #34413a; --primary: #4caf71; --primary-2: #2f8b53;
+      --on-primary: #08140d; --green-soft: #203c2b; --yellow-soft: #423a14;
+      --gray-soft: #2a352f; --red-soft: #4a2323; --red-ink: #ffb4b4;
+      --shadow: 0 6px 18px rgba(0, 0, 0, .3);
+    }
+    [data-bs-theme] {
+      --bs-body-bg: var(--bg); --bs-body-color: var(--ink);
+      --bs-border-color: var(--line); --bs-secondary-color: var(--muted);
+      --bs-tertiary-bg: var(--surface-2); --bs-emphasis-color: var(--ink);
+      --bs-link-color: var(--primary);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg) !important; color: var(--ink) !important;
+      font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      padding-bottom: var(--sab);
+    }
+    /* equivalências das classes escuras do Bootstrap */
+    .bg-dark, .bg-black { background-color: var(--surface) !important; }
+    .card.bg-black, .rounded.bg-black { background-color: var(--surface-2) !important; }
+    .text-light { color: var(--ink) !important; }
+    .text-secondary { color: var(--muted) !important; }
+    .text-warning { color: var(--primary) !important; }
+    .text-info { color: var(--primary) !important; }
+    .border-secondary, .border-info, .border-bottom.border-secondary { border-color: var(--line) !important; }
+    .border-warning { border-color: var(--accent) !important; }
+    .bg-warning { background-color: var(--accent) !important; color: #17211a !important; }
+    .text-dark { color: #17211a !important; }
+    .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    /* Cabeçalho */
+    .navbar {
+      background: var(--surface) !important; border-bottom: 1px solid var(--line) !important;
+      padding: calc(.5rem + var(--sat)) 0 .5rem; z-index: 1030;
+    }
+    .navbar .container-fluid { gap: .5rem; flex-wrap: wrap; }
+    .navbar-brand {
+      display: flex; align-items: center; gap: .5rem; margin: 0; padding: 0;
+      font-size: 17px; font-weight: 800; color: var(--ink) !important; min-height: 44px;
+    }
+    .brand-logo {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 50%; background: var(--primary);
+      color: var(--on-primary); font-size: 1.1rem;
+    }
+    .nav-torneio { min-width: 0; flex: 1 1 100%; order: 3; display: flex; align-items: center; gap: .5rem; padding-bottom: .15rem; }
+    .nav-torneio .nome { font-weight: 700; font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-acoes { margin-left: auto; display: flex; align-items: center; gap: .5rem; }
+    @media (min-width: 768px) {
+      .nav-torneio { order: 0; flex: 1 1 auto; padding: 0 0 0 .75rem; }
+    }
+
+    /* Botões */
+    .btn {
+      border-radius: 12px; font-weight: 700; min-height: 44px;
+      display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+    }
+    .btn-sm { min-height: 40px; padding: .35rem .85rem; font-size: .85rem; border-radius: 12px; }
+    .btn-warning, .btn-primary {
+      --bs-btn-bg: var(--primary); --bs-btn-border-color: var(--primary); --bs-btn-color: var(--on-primary);
+      --bs-btn-hover-bg: var(--primary-2); --bs-btn-hover-border-color: var(--primary-2); --bs-btn-hover-color: var(--on-primary);
+      --bs-btn-active-bg: var(--primary-2); --bs-btn-active-border-color: var(--primary-2); --bs-btn-active-color: var(--on-primary);
+      --bs-btn-disabled-bg: var(--primary); --bs-btn-disabled-border-color: var(--primary); --bs-btn-disabled-color: var(--on-primary);
+    }
+    .btn-outline-warning, .btn-outline-primary {
+      --bs-btn-color: var(--primary); --bs-btn-border-color: var(--primary); border-width: 2px;
+      --bs-btn-hover-bg: var(--primary); --bs-btn-hover-color: var(--on-primary); --bs-btn-hover-border-color: var(--primary);
+      --bs-btn-active-bg: var(--primary); --bs-btn-active-color: var(--on-primary); --bs-btn-active-border-color: var(--primary);
+      --bs-btn-disabled-color: var(--primary); --bs-btn-disabled-border-color: var(--primary);
+    }
+    .btn-outline-secondary {
+      --bs-btn-color: var(--ink); --bs-btn-border-color: transparent; --bs-btn-bg: var(--surface-2);
+      --bs-btn-hover-bg: var(--gray-soft); --bs-btn-hover-color: var(--ink); --bs-btn-hover-border-color: transparent;
+      --bs-btn-active-bg: var(--gray-soft); --bs-btn-active-color: var(--ink); --bs-btn-active-border-color: transparent;
+      --bs-btn-disabled-color: var(--muted); --bs-btn-disabled-border-color: transparent;
+    }
+    .btn-outline-info {
+      --bs-btn-color: var(--primary); --bs-btn-border-color: transparent; --bs-btn-bg: var(--green-soft);
+      --bs-btn-hover-bg: var(--primary); --bs-btn-hover-color: var(--on-primary); --bs-btn-hover-border-color: var(--primary);
+      --bs-btn-active-bg: var(--primary); --bs-btn-active-color: var(--on-primary); --bs-btn-active-border-color: var(--primary);
+    }
+    .btn-outline-danger {
+      --bs-btn-color: var(--red-ink); --bs-btn-border-color: transparent; --bs-btn-bg: var(--red-soft);
+      --bs-btn-hover-bg: #c0392b; --bs-btn-hover-color: #fff; --bs-btn-hover-border-color: #c0392b;
+      --bs-btn-active-bg: #c0392b; --bs-btn-active-color: #fff; --bs-btn-active-border-color: #c0392b;
+    }
+    .btn-close-white { filter: none; }
+    [data-bs-theme="dark"] .btn-close, [data-bs-theme="dark"] .btn-close-white { filter: invert(1) grayscale(100%) brightness(200%); }
+
+    /* Abas: faixa rolável com sublinhado, como no protótipo */
+    .nav-tabs {
+      position: sticky; top: 0; z-index: 1020; flex-wrap: nowrap !important; overflow-x: auto;
+      background: var(--surface) !important; border-bottom: 1px solid var(--line) !important;
+      scrollbar-width: none; padding: 0 .75rem !important; gap: .25rem;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tabs .nav-link {
+      min-height: 46px; white-space: nowrap; border: 0 !important; border-bottom: 3px solid transparent !important;
+      border-radius: 0 !important; background: transparent !important; color: var(--muted) !important;
+      font-weight: 700; font-size: 13px; padding: .5rem .8rem;
+    }
+    .nav-tabs .nav-link.active { color: var(--primary) !important; border-bottom-color: var(--primary) !important; }
+
+    /* Cartões */
+    .card {
+      background: var(--surface) !important; border: 1px solid var(--line) !important;
+      border-radius: 16px; box-shadow: var(--shadow); color: var(--ink); overflow: hidden;
+    }
+    .card.p-2, .card.p-3 { overflow: visible; }
+    .card-header {
+      background: transparent !important; border-bottom: 1px solid var(--line) !important;
+      font-weight: 800; padding: .85rem 1rem;
+    }
+    .card-body { padding: 1rem; }
+    .alert { border-radius: 14px; border: 0; font-weight: 600; }
+    .alert-warning { background: var(--yellow-soft); color: var(--ink); }
+    .alert-success { background: var(--green-soft); color: var(--ink); }
+    .alert-danger { background: var(--red-soft); color: var(--red-ink); }
+    .alert-info { background: var(--green-soft); color: var(--ink); }
+    .badge { border-radius: 999px; font-weight: 800; padding: .4em .7em; }
+    .badge.bg-secondary { background: var(--gray-soft) !important; color: var(--muted) !important; }
+    .badge.bg-success { background: var(--green-soft) !important; color: var(--primary) !important; }
+    .badge.bg-light { background: var(--gray-soft) !important; color: var(--ink) !important; }
+    .badge.bg-info { background: var(--green-soft) !important; color: var(--primary) !important; }
+
+    /* Campos */
+    .form-label { font-weight: 700; margin-bottom: .35rem; }
+    .form-control, .form-select {
+      background-color: var(--surface-2) !important; color: var(--ink) !important;
+      border: 1px solid var(--line) !important; border-radius: 12px; min-height: 44px;
+    }
+    .form-control-sm, .form-select-sm { min-height: 44px; font-size: .95rem; padding: .4rem .75rem; border-radius: 12px; }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
+    }
+    .form-control::placeholder { color: var(--muted); }
+    .form-check-input { width: 1.25rem; height: 1.25rem; border-color: var(--muted); }
+    .form-check-input:checked { background-color: var(--primary); border-color: var(--primary); }
+    .form-switch .form-check-input { width: 2.6rem; height: 1.45rem; }
+    .input-group-sm > .btn { min-height: 44px; }
+
+    /* Tabelas */
+    .table, .table-dark {
+      --bs-table-bg: transparent; --bs-table-color: var(--ink); --bs-table-border-color: var(--line);
+      --bs-table-striped-bg: var(--surface-2); --bs-table-striped-color: var(--ink);
+      --bs-table-hover-bg: var(--surface-2); --bs-table-hover-color: var(--ink);
+      color: var(--ink);
+    }
+    .table > :not(caption) > * > * { background-color: var(--bs-table-bg); color: var(--ink); border-bottom-color: var(--line); }
+    .table thead th { color: var(--muted); font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
+    .table-secondary, .table-secondary > td, .table-secondary > th { --bs-table-bg: var(--green-soft); background-color: var(--green-soft) !important; color: var(--ink) !important; }
+    .cross-table .sticky-col { background: var(--surface) !important; }
+    .jogador-card:hover { background: var(--surface-2) !important; }
+    .rodada-tiebreak { background: var(--yellow-soft); border-color: var(--accent) !important; }
+    .rating-up { color: #1e9e4a; } .rating-down { color: #d63a3a; }
+
+    /* Janelas: folha inferior no celular */
+    .modal-overlay { background: rgba(10, 18, 13, .6); padding: 1rem; backdrop-filter: blur(2px); }
+    .modal-content {
+      background: var(--surface) !important; color: var(--ink); border: 1px solid var(--line) !important;
+      border-radius: 20px !important; box-shadow: 0 20px 50px rgba(0, 0, 0, .3);
+    }
+    .modal-header, .modal-footer { border-color: var(--line) !important; background: transparent !important; }
+    .modal-title { font-weight: 800; }
+    @media (max-width: 575.98px) {
+      .modal-overlay { padding: 3rem 0 0; display: flex; align-items: flex-end; }
+      .modal-overlay .modal-dialog { margin: 0; max-width: 100%; }
+      .modal-overlay .modal-content { border-radius: 22px 22px 0 0 !important; padding-bottom: var(--sab); }
+    }
+
+    /* Conteúdo */
+    .container-fluid.py-3 { padding-bottom: calc(2rem + var(--sab)) !important; }
+    .btn-close { min-width: 44px; min-height: 44px; background-size: 14px; }
+    ::selection { background: var(--accent); color: #17211a; }
+
+    /* ═══════════ ESTRUTURA NOVA (shell do protótipo) ═══════════ */
+    body { margin: 0; }
+    .app-shell { min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: calc(76px + var(--sab)); }
+    .app-col { width: 100%; max-width: 1100px; margin: 0 auto; background: var(--surface); flex: 1; display: flex; flex-direction: column; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+    .app-header {
+      position: sticky; top: 0; z-index: 1030; background: var(--surface); border-bottom: 1px solid var(--line);
+      padding: calc(.65rem + var(--sat)) 1rem .65rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    }
+    .brand-btn { display: flex; align-items: center; gap: .55rem; min-height: 44px; background: none; border: 0; color: var(--ink); font-weight: 800; font-size: 17px; padding: 0; text-align: left; }
+    .brand-logo { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #14532d; color: #fff; font-size: 1.1rem; }
+    .icon-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+    .app-main { padding: 1rem; flex: 1; min-width: 0; }
+    .tela-titulo { font-size: clamp(1.5rem, 6vw, 1.9rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; margin: 0 0 .25rem; overflow-wrap: anywhere; }
+    .busca-input { height: 48px; width: 100%; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); padding: 0 1rem; outline: none; margin-bottom: .75rem; }
+
+    .pills { display: flex; gap: .5rem; overflow-x: auto; padding: .75rem 0 .25rem; scrollbar-width: none; }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill { flex: 0 0 auto; min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 0; font-weight: 700; font-size: 13px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+    .pill.on { background: #14532d; color: #fff; }
+    [data-bs-theme="dark"] .pill.on { background: var(--primary); color: var(--on-primary); }
+
+    .t-grid { display: grid; gap: .75rem; margin-top: .5rem; }
+    @media (min-width: 768px) { .t-grid { grid-template-columns: repeat(2, 1fr); } }
+    .t-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1rem; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+    .t-card.ativo { border: 2px solid var(--primary); }
+    .st-pill { display: inline-block; border-radius: 999px; padding: .25rem .65rem; font-size: 11px; font-weight: 800; }
+    .st-running, .st-tiebreak { background: var(--green-soft); color: var(--primary); }
+    .st-setup { background: var(--yellow-soft); color: var(--ink); }
+    .st-finished { background: var(--gray-soft); color: var(--muted); }
+    .t-nome { margin: .75rem 0 .15rem; font-size: 1.1rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+    .t-meta { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .t-prog { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-top: .75rem; }
+    .t-bar { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: .4rem; }
+    .t-bar > div { height: 100%; border-radius: 999px; background: #14532d; transition: width .3s; }
+    [data-bs-theme="dark"] .t-bar > div { background: var(--primary); }
+    .t-acoes { display: flex; gap: .5rem; margin-top: .85rem; }
+    .t-acoes .btn-abrir { flex: 1; min-height: 46px; border-radius: 12px; border: 0; background: #14532d; color: #fff; font-weight: 700; font-size: .9rem; display: flex; align-items: center; justify-content: center; gap: .3rem; }
+    [data-bs-theme="dark"] .t-acoes .btn-abrir { background: var(--primary); color: var(--on-primary); }
+    .t-acoes .btn-del { width: 46px; min-height: 46px; border-radius: 12px; border: 0; background: var(--red-soft); color: var(--red-ink); }
+    .vazio { background: var(--surface-2); border-radius: 16px; padding: 1.5rem; text-align: center; font-weight: 600; font-size: .9rem; }
+    .btn-fab { min-height: 52px; width: 100%; border-radius: 12px; border: 0; background: var(--accent); color: #17211a; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: .75rem; }
+
+    /* Detalhe */
+    .det-topo { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    .btn-voltar { min-height: 44px; display: inline-flex; align-items: center; gap: .25rem; border: 0; border-radius: 999px; padding: 0 .85rem; background: var(--surface-2); color: var(--ink); font-weight: 700; font-size: .9rem; }
+    .det-sub { text-align: center; font-size: 11px; font-weight: 600; color: var(--muted); margin: .5rem 0 0; }
+    .det-tabs { position: static; margin: .5rem -1rem 0; }
+    .app-main .container-fluid { padding-left: 0; padding-right: 0; max-width: 100% !important; }
+
+    /* Navegação principal: barra inferior (celular) / coluna lateral (tela grande) */
+    .nav-main {
+      position: fixed; z-index: 1040; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; align-items: stretch;
+      background: var(--surface); border-top: 1px solid var(--line); padding: .35rem .25rem calc(.35rem + var(--sab));
+    }
+    .nav-main button { position: relative; flex: 1; min-height: 56px; border: 0; background: transparent; border-radius: 14px; color: var(--muted); font-size: 10px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    .nav-main button i { font-size: 1.3rem; line-height: 1; }
+    .nav-main button.on { background: var(--green-soft); color: var(--primary); }
+    .nav-main button.criar i { background: var(--accent); color: #17211a; width: 44px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+    .nav-main .cnt { position: absolute; top: 4px; right: 22%; background: var(--surface-2); border-radius: 999px; padding: 0 6px; font-size: 10px; font-weight: 800; color: var(--ink); }
+    @media (min-width: 768px) {
+      .app-shell { padding-bottom: 0; padding-left: 80px; }
+      .nav-main { top: 0; right: auto; width: 80px; flex-direction: column; justify-content: flex-start; gap: .25rem; border-top: 0; border-right: 1px solid var(--line); padding: calc(.75rem + var(--sat)) .35rem .75rem; }
+      .app-col { margin: 0 auto; }
+    }
+    @media (min-width: 1100px) {
+      .app-shell { padding-left: 250px; }
+      .nav-main { width: 250px; padding: calc(1rem + var(--sat)) .75rem 1rem; }
+      .nav-main button { flex: 0 0 auto; flex-direction: row; justify-content: flex-start; gap: .75rem; padding: 0 .85rem; font-size: 14px; min-height: 48px; }
+      .nav-main .cnt { position: static; margin-left: auto; }
+      .app-header .brand-btn { display: none; }
+    }
+    .toast-aviso { margin-bottom: .75rem; }
+
+    /* ═══════════ AJUSTES: espaçamento, texto menor, modo app ═══════════ */
+    html { font-size: 13.5px; -webkit-text-size-adjust: 100%; overscroll-behavior-y: none; }
+    body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; touch-action: manipulation; -webkit-touch-callout: none; }
+    button, .nav-link, .pill, .t-card, .nav-main, .app-header, .brand-btn, .icon-btn, .btn, .st-pill, .badge { user-select: none; -webkit-user-select: none; }
+    input, textarea, select, td, th { user-select: text; -webkit-user-select: text; }
+    @media (max-width: 767.98px) { input, textarea, select, .form-control, .form-select, .form-control-sm, .form-select-sm { font-size: 16px !important; } }
+
+    .app-shell { padding-bottom: calc(72px + var(--sab)); }
+    .app-col { border-radius: 0; }
+    .app-header { padding: calc(.6rem + var(--sat)) 1.25rem .6rem; }
+    .app-main { padding: 1.25rem 1.25rem 2rem; }
+    .brand-btn { font-size: 15px; }
+    .brand-logo { width: 32px; height: 32px; font-size: 1rem; }
+    .icon-btn { width: 40px; height: 40px; font-size: 1rem; }
+    .tela-titulo { font-size: clamp(1.2rem, 4.6vw, 1.5rem); margin-bottom: .5rem; }
+    .pills { padding: 1rem 0 .5rem; gap: .5rem; }
+    .pill { min-height: 38px; padding: 0 .95rem; font-size: 12px; }
+    .t-grid { gap: 1rem; margin-top: .75rem; }
+    .t-card { padding: 1.15rem; }
+    .t-nome { font-size: 1rem; margin: .85rem 0 .25rem; }
+    .t-meta { font-size: 11px; }
+    .t-prog { font-size: 11px; margin-top: 1rem; }
+    .t-acoes { margin-top: 1rem; gap: .6rem; }
+    .t-acoes .btn-abrir, .t-acoes .btn-del { min-height: 42px; font-size: .85rem; }
+    .btn-fab { min-height: 46px; font-size: 13px; margin-top: 1rem; }
+    .vazio { padding: 1.5rem; font-size: .85rem; }
+    .st-pill { font-size: 10px; padding: .25rem .6rem; }
+    .btn-voltar { min-height: 40px; font-size: .8rem; padding: 0 .9rem; }
+    .det-sub { font-size: 10.5px; margin: .75rem 0 .25rem; }
+    .det-tabs { margin: .75rem -1.25rem 0; padding: 0 1rem !important; }
+    .nav-tabs .nav-link { min-height: 42px; font-size: 12px; padding: .5rem .85rem; }
+    .app-main .container-fluid.py-3 { padding-top: 1.25rem !important; }
+
+    .card { margin-bottom: 1rem !important; }
+    .card-header { padding: .85rem 1.15rem; font-size: .9rem; }
+    .card-body { padding: 1.15rem; }
+    .card.p-2 { padding: .85rem !important; } .card.p-3 { padding: 1.1rem !important; }
+    .row.g-2 { --bs-gutter-x: .85rem; --bs-gutter-y: .85rem; }
+    .row.g-3 { --bs-gutter-x: 1rem; --bs-gutter-y: 1rem; }
+    .btn { min-height: 40px; font-size: .85rem; padding: .45rem 1rem; }
+    .btn-sm { min-height: 36px; font-size: .78rem; padding: .35rem .8rem; }
+    .form-label { font-size: .78rem; margin-bottom: .4rem; }
+    .form-control, .form-select { min-height: 40px; }
+    .form-control-sm, .form-select-sm { min-height: 40px; padding: .4rem .8rem; }
+    .alert { padding: .8rem 1rem; font-size: .8rem; }
+    .badge { font-size: .68rem; }
+    .table { font-size: .8rem; }
+    .table > :not(caption) > * > * { padding: .55rem .7rem; }
+    .table thead th { font-size: .66rem; }
+    .small, small { font-size: .78rem; }
+    .modal-body { padding: 1.15rem; } .modal-header, .modal-footer { padding: .9rem 1.15rem; }
+    .modal-title { font-size: 1rem; }
+    .modal-overlay { padding: 1.25rem; }
+    .nav-main button { font-size: 9.5px; min-height: 52px; }
+    .nav-main button i { font-size: 1.15rem; }
+    .nav-main button.criar i { width: 40px; height: 28px; font-size: 1.2rem; }
+    @media (min-width: 768px) {
+      .app-main { padding: 1.75rem 2rem 2.5rem; }
+      .app-header { padding-left: 2rem; padding-right: 2rem; }
+      .det-tabs { margin-left: -2rem; margin-right: -2rem; padding: 0 1.5rem !important; }
+      .app-col { margin-top: 1rem; margin-bottom: 1rem; border: 1px solid var(--line); border-radius: 20px; overflow: clip; box-shadow: var(--shadow); min-height: calc(100dvh - 2rem); }
+      .app-header { border-radius: 20px 20px 0 0; }
+    }
+    @media (min-width: 1100px) { .nav-main button { font-size: 13px; } }
+    /* Em tela cheia / instalado: sem molduras externas */
+    :fullscreen body { background: var(--surface) !important; }
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+      body { background: var(--surface) !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+
+    <div class="app-shell">
+    <nav class="nav-main" aria-label="Navegação principal">
+      <button type="button" :class="{ on: tela === 'torneios' }" @click="irTorneios">
+        <i class="bi bi-trophy-fill"></i>Torneios<span class="cnt" v-if="torneiosSalvos.length">{{ torneiosSalvos.length }}</span>
+      </button>
+      <button type="button" :class="{ on: mostrarBancoJogadores }" @click="abrirBancoJogadores">
+        <i class="bi bi-people-fill"></i>Jogadores<span class="cnt" v-if="bancoPessoas.length">{{ bancoPessoas.length }}</span>
+      </button>
+      <button type="button" class="criar" @click="abrirNovoTorneio"><i class="bi bi-plus-lg"></i>Criar</button>
+      <button type="button" :class="{ on: tela === 'detalhe' && abaAtiva === 'classificacao' }" @click="irClassificacao">
+        <i class="bi bi-bar-chart-fill"></i>Classificação
+      </button>
+      <button type="button" :class="{ on: mostrarImportJSON }" @click="mostrarImportJSON = true">
+        <i class="bi bi-arrow-down-up"></i>Dados
+      </button>
+    </nav>
+
+    <div class="app-col">
+      <!-- Cabeçalho -->
+      <header class="app-header">
+        <button type="button" class="brand-btn" @click="irTorneios"><span class="brand-logo">♞</span> TorneioPro</button>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+          <span v-if="salvo" class="text-success small"><i class="bi bi-check-circle-fill"></i> Salvo</span>
+          <button v-if="tela === 'torneios'" type="button" class="icon-btn" aria-label="Buscar" @click="mostrarBusca = !mostrarBusca; buscaTorneios = ''"><i class="bi bi-search"></i></button>
+          <button type="button" class="icon-btn" aria-label="Banco de jogadores" @click="abrirBancoJogadores"><i class="bi bi-person-lines-fill"></i></button>
+          <button v-if="telaCheiaSuportada" type="button" class="icon-btn" :aria-label="telaCheia ? 'Sair da tela cheia' : 'Tela cheia'" :title="telaCheia ? 'Sair da tela cheia' : 'Tela cheia'" @click="alternarTelaCheia"><i class="bi" :class="telaCheia ? 'bi-fullscreen-exit' : 'bi-fullscreen'"></i></button>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <h1 class="tela-titulo">{{ tela === 'detalhe' && torneio ? torneio.nome : 'Torneios' }}</h1>
+
+        <!-- ═══ TELA: LISTA DE TORNEIOS ═══ -->
+        <section v-if="tela === 'torneios' || !torneio">
+          <input v-if="mostrarBusca" v-model="buscaTorneios" class="busca-input mt-2" placeholder="Buscar por nome…" aria-label="Buscar torneio" />
+          <div class="pills" role="tablist" aria-label="Filtrar torneios">
+            <button v-for="f in filtrosTorneios" :key="f" type="button" class="pill" :class="{ on: filtroTorneios === f }" @click="filtroTorneios = f">{{ f }}</button>
+          </div>
+          <div class="t-grid">
+            <article v-for="t in torneiosFiltrados" :key="t.id" class="t-card" :class="{ ativo: t.id === torneioAtivoId }">
+              <div class="d-flex align-items-start justify-content-between gap-2">
+                <span class="st-pill" :class="'st-' + t.status">{{ statusNome(t.status) }}</span>
+                <span class="t-meta">{{ t.jogadores.length }} jogadores</span>
+              </div>
+              <h2 class="t-nome">{{ t.nome }}</h2>
+              <p class="t-meta mb-0">{{ sistemaNome(t.sistema) }} • {{ t.numRodadas }} rodadas • {{ t.usarCores ? 'com cores' : 'sem cores' }}</p>
+              <div class="t-prog"><span>Rodada {{ progressoTorneio(t).feitas }} de {{ progressoTorneio(t).total }}</span><span>{{ progressoTorneio(t).pct }}%</span></div>
+              <div class="t-bar"><div :style="{ width: progressoTorneio(t).pct + '%' }"></div></div>
+              <div class="t-acoes">
+                <button type="button" class="btn-abrir" @click="abrirTorneio(t.id)">Abrir <i class="bi bi-arrow-right"></i></button>
+                <button type="button" class="btn-del" aria-label="Excluir torneio" @click="excluirTorneioLista(t.id)"><i class="bi bi-trash"></i></button>
+              </div>
+            </article>
+          </div>
+          <p v-if="!torneiosFiltrados.length" class="vazio mt-3">{{ torneiosSalvos.length ? 'Nenhum torneio neste filtro.' : 'Nenhum torneio ainda. Toque em Criar para começar.' }}</p>
+          <button type="button" class="btn-fab" @click="abrirNovoTorneio"><i class="bi bi-plus-lg"></i> Novo torneio</button>
+        </section>
+
+        <!-- ═══ TELA: DETALHE DO TORNEIO ═══ -->
+        <section v-if="tela === 'detalhe' && torneio">
+          <div class="det-topo">
+            <button type="button" class="btn-voltar" @click="irTorneios"><i class="bi bi-chevron-left"></i> Voltar</button>
+            <span class="st-pill" :class="'st-' + torneio.status">{{ statusLabel }}</span>
+            <button type="button" class="btn btn-warning btn-sm" @click="exportarJSON"><i class="bi bi-download"></i> Exportar</button>
+          </div>
+          <p class="det-sub">{{ sistemaNome(torneio.sistema) }} • {{ torneio.jogadores.length }} jogadores</p>
+          <ul class="nav nav-tabs no-scrollbar det-tabs" role="tablist">
+            <li class="nav-item" v-for="aba in abas" :key="aba.id">
+              <button type="button" class="nav-link" :class="{ active: abaAtiva === aba.id }" @click="abaAtiva = aba.id">
+                <i :class="aba.icon"></i> {{ aba.nome }}
+              </button>
+            </li>
+          </ul>
+        </section>
+
+    <!-- ══════════ CONTEÚDO ══════════ -->
+    <div class="container-fluid py-3" v-if="torneio && tela === 'detalhe'">
+
+      <div v-if="aviso" class="toast-aviso alert py-2 small d-flex justify-content-between align-items-center" :class="'alert-' + aviso.tipo">
+        <span>{{ aviso.msg }}</span>
+        <button type="button" class="btn-close btn-sm" @click="aviso = null"></button>
+      </div>
+
+      <!-- ─── ABA: CONFIGURAÇÃO ─── -->
+      <div v-show="abaAtiva === 'config'">
+        <div class="row g-3">
+          <div class="col-lg-7">
+            <div class="card bg-dark border-secondary mb-3">
+              <div class="card-header text-warning fw-semibold"><i class="bi bi-gear-fill me-1"></i> Informações do
+                Torneio</div>
+              <div class="card-body">
+                <div class="row g-2">
+                  <div class="col-12">
+                    <label class="form-label small">Nome</label>
+                    <input type="text" class="form-control form-control-sm" v-model="torneio.nome"
+                      :disabled="torneio.status !== 'setup'" />
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label small">Descrição</label>
+                    <input type="text" class="form-control form-control-sm" v-model="torneio.descricao"
+                      placeholder="Opcional" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small">Local</label>
+                    <input type="text" class="form-control form-control-sm" v-model="torneio.local"
+                      placeholder="Ex: Clube de Xadrez" />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small">Data Início</label>
+                    <input type="date" class="form-control form-control-sm" v-model="torneio.dataInicio" />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small">Data Fim</label>
+                    <input type="date" class="form-control form-control-sm" v-model="torneio.dataFim" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card bg-dark border-secondary mb-3">
+              <div class="card-header text-warning fw-semibold"><i class="bi bi-diagram-3-fill me-1"></i> Sistema de
+                Jogo</div>
+              <div class="card-body">
+                <div class="row g-2">
+                  <div class="col-md-6">
+                    <label class="form-label small">Sistema</label>
+                    <select class="form-select form-select-sm" v-model="torneio.sistema"
+                      :disabled="torneio.status !== 'setup'">
+                      <option value="rr1">Round Robin Simples</option>
+                      <option value="rr2">Round Robin Duplo</option>
+                      <option value="swiss">Suíço</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small">Nº de Rodadas</label>
+                    <div class="input-group input-group-sm">
+                      <input type="number" class="form-control" v-model.number="torneio.numRodadas" min="1" max="30"
+                        :disabled="torneio.status !== 'setup'" />
+                      <button type="button" class="btn btn-outline-secondary" @click="calcularRodadasAuto"
+                        title="Calcular automaticamente"><i class="bi bi-calculator"></i></button>
+                    </div>
+                    <div class="text-secondary" style="font-size:.72rem">{{ rodadasAutoLabel }}</div>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small">Vitória</label>
+                    <select class="form-select form-select-sm" v-model.number="torneio.pontos.vitoria">
+                      <option :value="1">1 ponto</option>
+                      <option :value="2">2 pontos</option>
+                      <option :value="3">3 pontos</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small">Empate</label>
+                    <select class="form-select form-select-sm" v-model.number="torneio.pontos.empate">
+                      <option :value="0.5">½ ponto</option>
+                      <option :value="1">1 ponto</option>
+                      <option :value="0">0 pontos</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small">Bye</label>
+                    <select class="form-select form-select-sm" v-model.number="torneio.pontos.bye">
+                      <option :value="1">1 ponto</option>
+                      <option :value="0.5">½ ponto</option>
+                      <option :value="0">0 pontos</option>
+                    </select>
+                  </div>
+                  <div class="col-12 d-flex gap-3 flex-wrap mt-1">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" v-model="torneio.usarCores" id="chkCores" />
+                      <label class="form-check-label small" for="chkCores">Controlar cores (Brancas/Pretas)</label>
+                    </div>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" v-model="torneio.byeAuto" id="chkBye" />
+                      <label class="form-check-label small" for="chkBye">Bye automático (ímpar)</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card bg-dark border-secondary mb-3">
+              <div class="card-header text-warning fw-semibold"><i class="bi bi-sort-down me-1"></i> Critérios de
+                Desempate (em ordem de prioridade)</div>
+              <div class="card-body">
+                <div v-for="(c, i) in torneio.criteriosDesempate" :key="c" class="d-flex align-items-center gap-2 mb-2">
+                  <span class="text-secondary small" style="width:20px">{{ i+1 }}.</span>
+                  <div class="flex-grow-1 px-2 py-1 rounded border border-secondary small bg-black">{{ nomesCriterio[c]
+                    }}</div>
+                  <button type="button" class="btn btn-outline-secondary btn-sm py-0" @click="moverCriterio(i,-1)"
+                    :disabled="i===0"><i class="bi bi-chevron-up"></i></button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm py-0" @click="moverCriterio(i,1)"
+                    :disabled="i===torneio.criteriosDesempate.length-1"><i class="bi bi-chevron-down"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="card bg-dark border-secondary mb-3">
+              <div class="card-header text-warning fw-semibold"><i class="bi bi-lightning-charge-fill me-1"></i>
+                Desempate Final</div>
+              <div class="card-body">
+                <div class="row g-2">
+                  <div class="col-12">
+                    <label class="form-label small">Método</label>
+                    <select class="form-select form-select-sm" v-model="torneio.metodoDesempate">
+                      <option value="none">Nenhum</option>
+                      <option value="armageddon">Armageddon</option>
+                      <option value="minimatch">Mini-match</option>
+                      <option value="blitz">Blitz/Rápida</option>
+                    </select>
+                  </div>
+                  <template v-if="torneio.metodoDesempate === 'armageddon'">
+                    <div class="col-6"><label class="form-label small">Tempo Brancas (min)</label><input type="number"
+                        class="form-control form-control-sm" v-model.number="torneio.armageddon.tempoBrancas" min="1" />
+                    </div>
+                    <div class="col-6"><label class="form-label small">Tempo Pretas (min)</label><input type="number"
+                        class="form-control form-control-sm" v-model.number="torneio.armageddon.tempoPretas" min="1" />
+                    </div>
+                    <div class="col-12">
+                      <div class="form-check"><input class="form-check-input" type="checkbox"
+                          v-model="torneio.armageddon.drawOdds" id="chkDrawOdds" /><label class="form-check-label small"
+                          for="chkDrawOdds">Draw odds para pretas</label></div>
+                    </div>
+                  </template>
+                  <template v-if="torneio.metodoDesempate === 'minimatch'">
+                    <div class="col-6"><label class="form-label small">Nº de Partidas</label><input type="number"
+                        class="form-control form-control-sm" v-model.number="torneio.minimatch.partidas" min="2"
+                        max="10" step="2" /></div>
+                    <div class="col-6"><label class="form-label small">Cadência (min)</label><input type="number"
+                        class="form-control form-control-sm" v-model.number="torneio.minimatch.cadencia" min="1" />
+                    </div>
+                  </template>
+                  <div class="col-12">
+                    <label class="form-label small">Disputam o desempate</label>
+                    <select class="form-select form-select-sm" v-model="torneio.jogadoresDesempate">
+                      <option value="top2">Top 2 empatados</option>
+                      <option value="all">Todos empatados no 1º</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card bg-dark border-secondary mb-3">
+              <div class="card-header text-warning fw-semibold"><i class="bi bi-play-circle-fill me-1"></i> Ações</div>
+              <div class="card-body d-flex flex-column gap-2">
+                <button type="button" class="btn btn-warning btn-sm" v-if="torneio.status === 'setup'"
+                  :disabled="torneio.jogadores.length < 2" @click="iniciarTorneio"><i class="bi bi-play-fill me-1"></i>
+                  Iniciar Torneio</button>
+                <button type="button" class="btn btn-outline-warning btn-sm" v-if="torneio.status === 'running'"
+                  @click="encerrarTorneio"><i class="bi bi-flag-fill me-1"></i> Encerrar Torneio</button>
+                <button type="button" class="btn btn-success btn-sm"
+                  v-if="torneio.status === 'finished' && !torneio.eloAplicado" @click="aplicarEloTorneio"><i
+                    class="bi bi-graph-up-arrow me-1"></i> Aplicar Rating Elo</button>
+                <div v-if="torneio.status === 'finished' && torneio.eloAplicado"
+                  class="alert alert-success py-1 small mb-0"><i class="bi bi-check-circle-fill me-1"></i> Rating Elo
+                  aplicado ao banco de jogadores</div>
+                <button type="button" class="btn btn-outline-secondary btn-sm" @click="exportarJSON"><i
+                    class="bi bi-download me-1"></i> Exportar JSON</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" @click="mostrarImportJSON = true"><i
+                    class="bi bi-upload me-1"></i> Importar JSON</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" @click="confirmarExclusao"><i
+                    class="bi bi-trash me-1"></i> Excluir Torneio</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── ABA: JOGADORES ─── -->
+      <div v-show="abaAtiva === 'jogadores'">
+        <div class="row g-3">
+          <div class="col-lg-4">
+            <div class="card bg-dark border-secondary mb-3">
+              <div class="card-header text-warning fw-semibold"><i class="bi bi-person-plus-fill me-1"></i> Inscrever no
+                Torneio</div>
+              <div class="card-body">
+                <!-- busca no banco global -->
+                <div class="mb-3" v-if="bancoPessoas.length">
+                  <label class="form-label small">Buscar no Banco Global</label>
+                  <input type="text" class="form-control form-control-sm" v-model="buscaInscricao"
+                    placeholder="Digite o nome..." />
+                  <div v-if="buscaInscricao && sugestoesInscricao.length" class="border border-secondary rounded mt-1"
+                    style="max-height:160px;overflow-y:auto">
+                    <div v-for="j in sugestoesInscricao" :key="j.id"
+                      class="px-2 py-1 d-flex align-items-center justify-content-between jogador-card"
+                      style="font-size:.85rem" @click="inscreverDoBanco(j)">
+                      <span>{{ j.nome }} <span class="text-secondary">({{ j.rating || '?' }})</span></span>
+                      <i class="bi bi-plus-circle text-warning"></i>
+                    </div>
+                  </div>
+                  <div v-if="buscaInscricao && !sugestoesInscricao.length" class="text-secondary small mt-1">Nenhum
+                    resultado</div>
+                  <hr class="border-secondary" />
+                </div>
+                <p class="text-secondary small mb-2"><i class="bi bi-person-plus me-1"></i> Ou adicionar manualmente</p>
+                <div class="row g-2">
+                  <div class="col-12"><label class="form-label small">Nome *</label><input type="text"
+                      class="form-control form-control-sm" v-model="formJogador.nome" placeholder="Nome completo"
+                      @keyup.enter="adicionarJogador" /></div>
+                  <div class="col-6"><label class="form-label small">Rating</label><input type="number"
+                      class="form-control form-control-sm" v-model.number="formJogador.rating" placeholder="Ex: 1800" />
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small">Título</label>
+                    <select class="form-select form-select-sm" v-model="formJogador.titulo">
+                      <option value="">—</option>
+                      <option>GM</option>
+                      <option>IM</option>
+                      <option>FM</option>
+                      <option>CM</option>
+                      <option>NM</option>
+                      <option>WGM</option>
+                      <option>WIM</option>
+                      <option>WFM</option>
+                    </select>
+                  </div>
+                  <div class="col-12"><button type="button" class="btn btn-warning btn-sm w-100"
+                      @click="adicionarJogador"><i class="bi bi-plus-lg me-1"></i> Adicionar</button></div>
+                </div>
+                <hr class="border-secondary" />
+                <p class="small text-secondary mb-1"><i class="bi bi-list-ul me-1"></i> Importar lista</p>
+                <p class="text-secondary" style="font-size:.72rem">Um por linha: Nome;Rating;Título</p>
+                <textarea class="form-control form-control-sm" rows="4" v-model="listaImportar"
+                  placeholder="Magnus Carlsen;2830;GM&#10;Fabiano Caruana;2804;GM"></textarea>
+                <button type="button" class="btn btn-outline-secondary btn-sm w-100 mt-2" @click="importarJogadores"><i
+                    class="bi bi-cloud-upload me-1"></i> Importar</button>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="card bg-dark border-secondary">
+              <div class="card-header d-flex align-items-center justify-content-between">
+                <span class="text-warning fw-semibold"><i class="bi bi-people-fill me-1"></i> Jogadores ({{
+                  torneio.jogadores.length }})</span>
+                <button type="button" class="btn btn-outline-secondary btn-sm" @click="ordenarPorRating"
+                  title="Ordenar por rating"><i class="bi bi-sort-numeric-down"></i></button>
+              </div>
+              <div class="card-body p-0">
+                <div v-if="torneio.jogadores.length === 0" class="text-center text-secondary py-5">
+                  <i class="bi bi-person-x" style="font-size:2rem;display:block;margin-bottom:.5rem;opacity:.4"></i>
+                  Nenhum jogador inscrito
+                </div>
+                <div class="table-responsive" v-else>
+                  <table class="table table-dark table-sm table-hover mb-0">
+                    <thead class="table-secondary">
+                      <tr>
+                        <th>#</th>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Rating</th>
+                        <th>Título</th>
+                        <th>Status</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="(j, i) in torneio.jogadores" :key="j.id">
+                        <td class="text-secondary">{{ i+1 }}</td>
+                        <td class="text-secondary" style="font-size:.7rem;font-family:monospace">{{ j.numericId || '—'
+                          }}</td>
+                        <td>
+                          <input v-if="jogadorEditando === j.id" type="text"
+                            class="form-control form-control-sm p-0 px-1" v-model="j.nome" @blur="jogadorEditando=null"
+                            @keyup.enter="jogadorEditando=null" style="width:150px" />
+                          <span v-else
+                            :class="{'text-decoration-line-through text-secondary': j.status==='withdrew'}">{{ j.nome
+                            }}</span>
+                          <span v-if="j.bancoId" class="ms-1 text-info" style="font-size:.7rem"
+                            title="Do banco global"><i class="bi bi-link-45deg"></i></span>
+                        </td>
+                        <td>
+                          <input v-if="jogadorEditando === j.id" type="number"
+                            class="form-control form-control-sm p-0 px-1" v-model.number="j.rating"
+                            style="width:70px" />
+                          <span v-else>{{ j.rating || '—' }}</span>
+                        </td>
+                        <td><span v-if="j.titulo" class="badge" :class="badgeTitulo(j.titulo)">{{ j.titulo
+                            }}</span><span v-else class="text-secondary">—</span></td>
+                        <td>
+                          <select class="form-select form-select-sm p-0 px-1" v-model="j.status"
+                            style="width:auto;font-size:.78rem">
+                            <option value="active">Ativo</option>
+                            <option value="absent">Ausente</option>
+                            <option value="withdrew">Abandonou</option>
+                          </select>
+                        </td>
+                        <td>
+                          <div class="d-flex gap-1">
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1"
+                              @click="jogadorEditando = j.id" title="Editar"><i class="bi bi-pencil"></i></button>
+                            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1"
+                              v-if="torneio.status === 'setup'" @click="removerJogador(j.id)"><i
+                                class="bi bi-trash"></i></button>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── ABA: RODADAS ─── -->
+      <div v-show="abaAtiva === 'rodadas'">
+        <div class="d-flex flex-wrap gap-1 mb-3">
+          <button type="button" v-for="(r, i) in torneio.rodadas" :key="i" class="btn btn-sm" :class="[
+          rodadaAtiva === i ? (r.tiebreak ? 'btn-warning' : 'btn-warning') : (rodadaCompleta(i) ? 'btn-outline-success' : 'btn-outline-secondary'),
+          r.tiebreak ? 'border-warning' : ''
+        ]" @click="rodadaAtiva = i">
+            <i v-if="r.tiebreak" class="bi bi-lightning-charge-fill me-1 text-warning" style="font-size:.7rem"></i>
+            {{ rotuloRodada(i) }}
+          </button>
+        </div>
+        <div class="d-flex gap-2 flex-wrap mb-3">
+          <button type="button" class="btn btn-outline-secondary btn-sm"
+            v-if="torneio.status === 'running' && torneio.rodadas.length > 0"
+            @click="mostrarTrocarEmparceiramento = true"><i class="bi bi-arrow-left-right me-1"></i> Trocar
+            Emparceiramento</button>
+          <button type="button" class="btn btn-outline-warning btn-sm"
+            v-if="torneio.status === 'running' && torneio.rodadas.length > 0 && podeGerarRodadaNormal"
+            @click="gerarProximaRodada"><i class="bi bi-plus-circle me-1"></i> Próxima Rodada</button>
+          <button type="button" class="btn btn-outline-warning btn-sm"
+            v-if="torneio.status === 'running' && torneio.rodadas.length > 0 && !podeGerarRodadaNormal"
+            @click="gerarRodadaExtra"><i class="bi bi-plus-circle me-1"></i> Rodada Extra</button>
+          <button type="button" class="btn btn-outline-info btn-sm"
+            v-if="torneio.status === 'running' && torneio.metodoDesempate !== 'none'" @click="gerarRodadaDesempate"><i
+              class="bi bi-lightning-charge-fill me-1"></i> + Rodada Desempate</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm"
+            v-if="torneio.status === 'running' && torneio.rodadas.length > 0" @click="marcarFFAutomatico"><i
+              class="bi bi-lightning-fill me-1"></i> FF Automático</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" v-if="torneio.rodadas.length > 0"
+            @click="copiarRodada"><i class="bi bi-clipboard me-1"></i> Copiar Rodada</button>
+        </div>
+        <div v-if="torneio.rodadas.length === 0" class="card bg-dark border-secondary">
+          <div class="card-body text-center text-secondary py-5">
+            <i class="bi bi-calendar-x" style="font-size:2rem;display:block;margin-bottom:.5rem;opacity:.4"></i>
+            Nenhuma rodada gerada.<br><small>Inicie o torneio na aba <strong>Configuração</strong>.</small>
+          </div>
+        </div>
+        <template v-else-if="torneio.rodadas[rodadaAtiva]">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <h6 class="mb-0 text-warning">
+                <span v-if="torneio.rodadas[rodadaAtiva].tiebreak">
+                  <i class="bi bi-lightning-charge-fill me-1"></i> Rodada Desempate
+                  <span class="badge bg-warning text-dark ms-1">TB</span>
+                </span>
+                <span v-else>Rodada {{ numeroRodada(rodadaAtiva) }}</span>
+              </h6>
+              <span class="text-secondary small">{{ partidasConcluidasNaRodada(rodadaAtiva) }}/{{
+                torneio.rodadas[rodadaAtiva].partidas.length }} concluídas</span>
+            </div>
+            <span v-if="rodadaCompleta(rodadaAtiva)" class="badge bg-success"><i
+                class="bi bi-check-circle-fill me-1"></i> Concluída</span>
+            <span v-else class="badge bg-secondary">Em andamento</span>
+          </div>
+          <!-- Label desempate -->
+          <div v-if="torneio.rodadas[rodadaAtiva].tiebreak" class="alert alert-warning py-2 small mb-2">
+            <i class="bi bi-lightning-charge-fill me-1"></i>
+            <strong>Rodada de Desempate</strong> — {{ labelMetodoDesempate }}. Os resultados contam para Elo mas ficam
+            separados na classificação principal.
+          </div>
+          <div v-for="(partida, pi) in torneio.rodadas[rodadaAtiva].partidas" :key="pi" class="card mb-2"
+            :class="[partida.resultado ? 'border-success border-opacity-25' : 'border-secondary', torneio.rodadas[rodadaAtiva].tiebreak ? 'rodada-tiebreak' : '']">
+            <div class="card-body py-2 px-3">
+              <div class="row align-items-center g-2">
+                <div class="col-12 col-md-4">
+                  <div class="d-flex align-items-center gap-2">
+                    <span v-if="torneio.usarCores" class="badge bg-light text-dark" style="font-size:.65rem">B</span>
+                    <span class="fw-semibold small">{{ nomeJogador(partida.brancas) }}</span>
+                    <span v-if="tituloJogador(partida.brancas)" class="badge"
+                      :class="badgeTitulo(tituloJogador(partida.brancas))">{{ tituloJogador(partida.brancas) }}</span>
+                    <span class="text-secondary" style="font-size:.72rem" v-if="ratingJogador(partida.brancas)">({{
+                      ratingJogador(partida.brancas) }})</span>
+                  </div>
+                </div>
+                <div class="col-12 col-md-1 text-center text-secondary small">vs</div>
+                <div class="col-12 col-md-4">
+                  <div class="d-flex align-items-center gap-2" v-if="partida.pretas">
+                    <span v-if="torneio.usarCores" class="badge bg-dark border border-secondary"
+                      style="font-size:.65rem">P</span>
+                    <span class="fw-semibold small">{{ nomeJogador(partida.pretas) }}</span>
+                    <span v-if="tituloJogador(partida.pretas)" class="badge"
+                      :class="badgeTitulo(tituloJogador(partida.pretas))">{{ tituloJogador(partida.pretas) }}</span>
+                    <span class="text-secondary" style="font-size:.72rem" v-if="ratingJogador(partida.pretas)">({{
+                      ratingJogador(partida.pretas) }})</span>
+                  </div>
+                  <span v-else class="text-secondary small"><i class="bi bi-moon-stars-fill me-1"></i>BYE</span>
+                </div>
+                <div class="col-12 col-md-3">
+                  <div class="d-flex gap-1 flex-wrap"
+                    v-if="torneio.status === 'running' || torneio.status === 'tiebreak'">
+                    <template v-if="partida.pretas">
+                      <button type="button" class="btn btn-sm py-0"
+                        :class="partida.resultado === '1-0' ? 'btn-success' : 'btn-outline-success'"
+                        @click="setResultado(rodadaAtiva, pi, '1-0')">1-0</button>
+                      <button type="button" class="btn btn-sm py-0"
+                        :class="partida.resultado === '½-½' ? 'btn-primary' : 'btn-outline-primary'"
+                        @click="setResultado(rodadaAtiva, pi, '½-½')">½-½</button>
+                      <button type="button" class="btn btn-sm py-0"
+                        :class="partida.resultado === '0-1' ? 'btn-danger' : 'btn-outline-danger'"
+                        @click="setResultado(rodadaAtiva, pi, '0-1')">0-1</button>
+                      <button type="button" class="btn btn-outline-warning btn-sm py-0"
+                        :class="{'btn-warning text-dark': partida.resultado && partida.resultado.startsWith('FF')}"
+                        @click="abrirModalFF(rodadaAtiva, pi)">FF</button>
+                    </template>
+                    <template v-else>
+                      <button type="button" class="btn btn-sm py-0"
+                        :class="partida.resultado === 'BYE' ? 'btn-secondary' : 'btn-outline-secondary'"
+                        @click="setResultado(rodadaAtiva, pi, 'BYE')">BYE</button>
+                    </template>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1" v-if="partida.resultado"
+                      @click="limparResultado(rodadaAtiva, pi)" title="Limpar"><i class="bi bi-x"></i></button>
+                  </div>
+                  <div v-else><span class="badge" :class="badgeResultado(partida.resultado)">{{ partida.resultado || '—'
+                      }}</span></div>
+                </div>
+              </div>
+              <div v-if="partida.nota" class="text-warning mt-1" style="font-size:.75rem"><i class="bi bi-hourglass-split me-1"></i>{{ partida.nota }}</div>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- ─── ABA: CLASSIFICAÇÃO ─── -->
+      <div v-show="abaAtiva === 'classificacao'">
+        <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+          <h5 class="mb-0 text-warning"><i class="bi bi-trophy-fill me-2"></i>Classificação</h5>
+          <div class="d-flex gap-2">
+            <input type="text" class="form-control form-control-sm" style="width:180px" v-model="buscaJogador"
+              placeholder="Buscar..." />
+            <button type="button" class="btn btn-outline-secondary btn-sm" @click="copiarClassificacao"><i
+                class="bi bi-clipboard me-1"></i> Copiar</button>
+          </div>
+        </div>
+        <div class="card bg-dark border-secondary mb-3">
+          <div class="card-body p-0">
+            <div v-if="classificacao.length === 0" class="text-center text-secondary py-5">Sem dados</div>
+            <div class="table-responsive" v-else>
+              <table class="table table-dark table-sm table-hover mb-0">
+                <thead class="table-secondary">
+                  <tr>
+                    <th>#</th>
+                    <th>Jogador</th>
+                    <th>Pts</th>
+                    <th>V</th>
+                    <th>E</th>
+                    <th>D</th>
+                    <th>SB</th>
+                    <th>Rating</th>
+                    <th>Δ Elo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(j, i) in classificacaoFiltrada" :key="j.id" @click="abrirPerfilTorneio(j)"
+                    style="cursor:pointer" :class="j.status === 'withdrew' ? 'opacity-50' : ''">
+                    <td class="fw-bold"
+                      :class="[j.status==='withdrew' ? 'text-secondary' : (i===0?'text-warning':i===1?'text-secondary':i===2?'text-warning':'')]">
+                      {{ j.status==='withdrew' ? '—' : (i+1) }}
+                    </td>
+                    <td>
+                      <span :class="{'text-decoration-line-through text-secondary': j.status==='withdrew'}">{{ j.nome
+                        }}</span>
+                      <span v-if="j.titulo" class="badge ms-1" :class="badgeTitulo(j.titulo)">{{ j.titulo }}</span>
+                      <span v-if="j.status==='withdrew'" class="badge bg-danger ms-1"
+                        style="font-size:.65rem">Abandonou</span>
+                      <span v-if="j.tbPts !== undefined" class="badge bg-warning text-dark ms-1" style="font-size:.65rem"
+                        title="Pontos no desempate final">TB {{ formatarPts(j.tbPts) }}</span>
+                      <span v-if="j.bancoId" class="ms-1 text-info" style="font-size:.7rem"><i
+                          class="bi bi-link-45deg"></i></span>
+                    </td>
+                    <td class="fw-bold">{{ formatarPts(j.pts) }}</td>
+                    <td class="text-success">{{ j.vitorias }}</td>
+                    <td class="text-primary">{{ j.empates }}</td>
+                    <td class="text-danger">{{ j.derrotas }}</td>
+                    <td class="text-secondary small">{{ j.sb.toFixed(1) }}</td>
+                    <td class="small">{{ j.rating || '—' }}</td>
+                    <td>
+                      <span v-if="j.deltaElo !== null"
+                        :class="j.deltaElo > 0 ? 'rating-up' : j.deltaElo < 0 ? 'rating-down' : 'rating-eq'"
+                        class="fw-bold small">
+                        {{ j.deltaElo > 0 ? '+' : '' }}{{ j.deltaElo }}
+                      </span>
+                      <span v-else class="text-secondary small">—</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <!-- Cross table -->
+        <div class="card bg-dark border-secondary" v-if="abaAtiva === 'classificacao'">
+          <div class="card-header text-warning fw-semibold d-flex justify-content-between align-items-center flex-wrap gap-1">
+            <span><i class="bi bi-grid-3x3-gap-fill me-1"></i> Cross Table</span>
+            <span class="text-secondary fw-normal" style="font-size:.72rem">1 vitória · ½ empate · 0 derrota · + / − forfeit</span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive cross-wrap">
+              <table class="table table-dark table-sm mb-0 cross-table" style="font-size:.8rem">
+                <thead>
+                  <tr>
+                    <th class="sticky-col col-n">#</th>
+                    <th class="sticky-col col-nome">Jogador</th>
+                    <th v-for="(q, qi) in classificacao" :key="q.id" class="text-center text-secondary" :title="q.nome">{{ qi+1 }}</th>
+                    <th class="text-center text-secondary">Bye</th>
+                    <th>Pts</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(j, i) in classificacao" :key="j.id" :class="j.status === 'withdrew' ? 'opacity-50' : ''">
+                    <td class="sticky-col col-n text-secondary">{{ i+1 }}</td>
+                    <td class="sticky-col col-nome">{{ j.nome }}</td>
+                    <td v-for="q in classificacao" :key="q.id" class="text-center"
+                      :class="j.id===q.id ? 'bg-secondary bg-opacity-25' : celulaCross(j.id, q.id).classe">
+                      {{ j.id===q.id ? '×' : celulaCross(j.id, q.id).texto }}
+                    </td>
+                    <td class="text-center text-secondary">{{ j.byes || '' }}</td>
+                    <td class="fw-bold">{{ formatarPts(j.pts) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── ABA: DESEMPATE ─── -->
+      <div v-show="abaAtiva === 'desempate'">
+        <div v-if="torneio.metodoDesempate === 'none'" class="card bg-dark border-secondary">
+          <div class="card-body text-center text-secondary py-5">
+            <i class="bi bi-shield-x" style="font-size:2rem;display:block;opacity:.4;margin-bottom:.5rem"></i>
+            Nenhum método de desempate configurado.<br>
+            <button type="button" class="btn btn-outline-warning btn-sm mt-3" @click="abaAtiva='config'">Ir para
+              Configurações</button>
+          </div>
+        </div>
+        <template v-else>
+          <div class="card bg-dark border-warning border-opacity-50 mb-3">
+            <div class="card-header text-warning fw-semibold"><i class="bi bi-lightning-charge-fill me-1"></i> {{
+              labelMetodoDesempate }} — Configuração</div>
+            <div class="card-body">
+              <template v-if="torneio.metodoDesempate === 'armageddon'">
+                <div class="row g-3 mb-3">
+                  <div class="col-md-4 text-center">
+                    <div class="card bg-black border-secondary p-3">
+                      <div class="text-secondary small mb-1">Tempo Brancas</div>
+                      <div class="text-warning fw-bold">{{ torneio.armageddon.tempoBrancas }} min</div>
+                    </div>
+                  </div>
+                  <div class="col-md-4 text-center">
+                    <div class="card bg-black border-secondary p-3">
+                      <div class="text-secondary small mb-1">Tempo Pretas</div>
+                      <div class="text-warning fw-bold">{{ torneio.armageddon.tempoPretas }} min</div><span
+                        v-if="torneio.armageddon.drawOdds" class="badge bg-primary mt-1">Draw Odds</span>
+                    </div>
+                  </div>
+                  <div class="col-md-4 text-center">
+                    <div class="card bg-black border-secondary p-3">
+                      <div class="text-secondary small mb-1">Cores</div><button type="button"
+                        class="btn btn-outline-warning btn-sm mt-1" @click="sortearCoresArmageddon"><i
+                          class="bi bi-shuffle me-1"></i> Sortear</button>
+                      <div v-if="coresArmageddon" class="mt-2 small">⬜ {{ coresArmageddon.brancas }}<br>⬛ {{
+                        coresArmageddon.pretas }}</div>
+                    </div>
+                  </div>
+                </div>
+              </template>
+              <template v-if="torneio.metodoDesempate === 'minimatch'">
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6 text-center">
+                    <div class="card bg-black border-secondary p-3">
+                      <div class="text-secondary small">Partidas</div>
+                      <div class="text-warning fw-bold">{{ torneio.minimatch.partidas }}</div>
+                    </div>
+                  </div>
+                  <div class="col-md-6 text-center">
+                    <div class="card bg-black border-secondary p-3">
+                      <div class="text-secondary small">Cadência</div>
+                      <div class="text-warning fw-bold">{{ torneio.minimatch.cadencia }} min</div>
+                    </div>
+                  </div>
+                </div>
+              </template>
+              <hr class="border-secondary" />
+              <div class="d-flex gap-2 mb-3">
+                <button type="button" class="btn btn-outline-warning btn-sm" @click="gerarRodadaDesempate">
+                  <i class="bi bi-lightning-charge-fill me-1"></i> Gerar Rodada de Desempate
+                </button>
+                <span class="text-secondary small align-self-center">Cria uma rodada especial na aba Rodadas com Elo
+                  calculado separadamente.</span>
+              </div>
+              <hr class="border-secondary" />
+              <p class="text-secondary small mb-2">Registrar resultado avulso de desempate:</p>
+              <div class="d-flex gap-2 flex-wrap align-items-end">
+                <div><label class="form-label small">Jogador 1</label><select class="form-select form-select-sm"
+                    v-model="formDesempate.j1" style="width:160px">
+                    <option value="">Selecionar...</option>
+                    <option v-for="j in torneio.jogadores" :key="j.id" :value="j.id">{{ j.nome }}</option>
+                  </select></div>
+                <div><label class="form-label small">Resultado</label><select class="form-select form-select-sm"
+                    v-model="formDesempate.resultado" style="width:130px">
+                    <option value="">Resultado</option>
+                    <option value="1-0">1-0 (J1 vence)</option>
+                    <option value="0-1">0-1 (J2 vence)</option>
+                    <option value="½-½">½-½</option>
+                  </select></div>
+                <div><label class="form-label small">Jogador 2</label><select class="form-select form-select-sm"
+                    v-model="formDesempate.j2" style="width:160px">
+                    <option value="">Selecionar...</option>
+                    <option v-for="j in torneio.jogadores" :key="j.id" :value="j.id">{{ j.nome }}</option>
+                  </select></div>
+                <div class="pb-0"><button type="button" class="btn btn-warning btn-sm" @click="registrarDesempate"
+                    :disabled="!formDesempate.j1 || !formDesempate.j2 || !formDesempate.resultado"><i
+                      class="bi bi-plus-lg me-1"></i> Registrar</button></div>
+              </div>
+              <div class="mt-3" v-if="torneio.resultadosDesempate.length">
+                <p class="text-secondary small mb-2">Resultados avulsos registrados:</p>
+                <div v-for="(r, i) in torneio.resultadosDesempate" :key="i"
+                  class="d-flex align-items-center gap-2 mb-2 p-2 rounded border border-secondary bg-black">
+                  <span class="small">{{ nomeJogador(r.j1) }}</span>
+                  <span class="badge" :class="badgeResultado(r.resultado)">{{ r.resultado }}</span>
+                  <span class="small">{{ nomeJogador(r.j2) }}</span>
+                  <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 ms-auto"
+                    @click="torneio.resultadosDesempate.splice(i,1)"><i class="bi bi-x"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card bg-dark border-warning border-opacity-50 mb-3">
+            <div class="card-header text-warning fw-semibold"><i class="bi bi-flag-fill me-1"></i> Situação do Desempate</div>
+            <div class="card-body small">
+              <div v-if="lideresEmpatados.length < 2" class="text-secondary">Sem empate de pontos no 1º lugar no momento.</div>
+              <template v-else>
+                <div class="mb-1">Empatados no 1º lugar com {{ formatarPts(lideresEmpatados[0].pts) }} pts: <strong>{{ lideresEmpatados.map(j => j.nome).join(', ') }}</strong></div>
+                <div class="mb-2 text-secondary">Disputam o desempate: {{ candidatosDesempate.map(j => j.nome).join(', ') }}</div>
+                <table v-if="lideresEmpatados.some(j => placarDesempateAtual[j.id] !== undefined)" class="table table-dark table-sm mb-2" style="max-width:320px">
+                  <thead><tr><th>Jogador</th><th>Pts no desempate</th></tr></thead>
+                  <tbody>
+                    <tr v-for="j in lideresEmpatados.filter(x => placarDesempateAtual[x.id] !== undefined)" :key="j.id">
+                      <td>{{ j.nome }}</td>
+                      <td class="fw-bold">{{ formatarPts(placarDesempateAtual[j.id]) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div v-if="vencedorDesempate" class="alert alert-success py-2 mb-0"><i class="bi bi-trophy-fill me-1"></i> <strong>{{ vencedorDesempate.nome }}</strong> venceu o desempate e fica em 1º lugar.</div>
+                <div v-else-if="desempateIndeciso" class="alert alert-warning py-2 mb-0">Desempate ainda indeciso: gere uma nova rodada de desempate.</div>
+              </template>
+            </div>
+          </div>
+        </template>
+        <div class="card bg-dark border-secondary">
+          <div class="card-header text-warning fw-semibold"><i class="bi bi-journal-text me-1"></i> Log de Alterações
+          </div>
+          <div class="card-body p-0">
+            <div v-if="torneio.log.length === 0" class="text-center text-secondary py-3 small">Sem registros.</div>
+            <div v-for="(entry, idx) in [...torneio.log].reverse().slice(0,50)" :key="entry.ts + '-' + idx"
+              class="d-flex gap-2 px-3 py-1 border-bottom border-secondary" style="font-size:.78rem">
+              <span class="text-secondary" style="min-width:42px">{{ horaLog(entry.ts) }}</span>
+              <span>{{ entry.msg }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- container -->
+
+    <!-- ══════════ TELA INICIAL ══════════ -->
+    <div v-if="!torneio" class="d-flex flex-column align-items-center justify-content-center text-center py-5"
+      style="min-height:70vh">
+      <div class="text-warning" style="font-size:4rem;opacity:.3">♟</div>
+      <h4 class="mt-2">Nenhum torneio ativo</h4>
+      <p class="text-secondary">Crie ou carregue um torneio para começar</p>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-warning" @click="abrirNovoTorneio"><i class="bi bi-plus-lg me-1"></i> Novo
+          Torneio</button>
+        <button type="button" class="btn btn-outline-info" @click="abrirBancoJogadores"><i
+            class="bi bi-people-fill me-1"></i> Banco de Jogadores</button>
+        <button type="button" class="btn btn-outline-secondary" v-if="torneiosSalvos.length"
+          @click="abrirListaTorneios"><i class="bi bi-folder2-open me-1"></i> Carregar</button>
+      </div>
+    </div>
+      </main>
+    </div>
+  </div>
+
+    <!-- ══════════ MODAIS ══════════ -->
+
+    <!-- Modal: Novo Torneio -->
+    <div v-show="mostrarNovoTorneio" class="modal-overlay" @click.self="mostrarNovoTorneio=false">
+      <div class="modal-dialog" style="max-width:500px" @click.stop>
+        <div class="modal-content bg-dark border-secondary">
+          <div class="modal-header border-secondary">
+            <h5 class="modal-title text-warning"><i class="bi bi-trophy me-2"></i>Novo Torneio</h5>
+            <button type="button" class="btn-close btn-close-white" @click="mostrarNovoTorneio=false"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3"><label class="form-label small">Nome do Torneio *</label><input type="text"
+                class="form-control form-control-sm" v-model="formNovoTorneio.nome"
+                placeholder="Ex: Torneio de Verão 2025" @keyup.enter="criarTorneio" /></div>
+            <div class="mb-3"><label class="form-label small">Sistema</label><select class="form-select form-select-sm"
+                v-model="formNovoTorneio.sistema">
+                <option value="rr1">Round Robin Simples</option>
+                <option value="rr2">Round Robin Duplo</option>
+                <option value="swiss">Suíço</option>
+              </select></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" v-model="formNovoTorneio.usarCores"
+                id="nc_cores" /><label class="form-check-label small" for="nc_cores">Controlar cores
+                (Brancas/Pretas)</label></div>
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+              @click="mostrarNovoTorneio=false">Cancelar</button>
+            <button type="button" class="btn btn-warning btn-sm" @click="criarTorneio"
+              :disabled="!formNovoTorneio.nome.trim()"><i class="bi bi-plus-lg me-1"></i> Criar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Lista de Torneios -->
+    <div v-show="mostrarListaTorneios" class="modal-overlay" @click.self="mostrarListaTorneios=false">
+      <div class="modal-dialog" style="max-width:500px" @click.stop>
+        <div class="modal-content bg-dark border-secondary">
+          <div class="modal-header border-secondary">
+            <h5 class="modal-title text-warning"><i class="bi bi-folder2-open me-2"></i>Torneios Salvos</h5>
+            <button type="button" class="btn-close btn-close-white" @click="mostrarListaTorneios=false"></button>
+          </div>
+          <div class="modal-body p-2">
+            <div v-if="torneiosSalvos.length === 0" class="text-center text-secondary py-4">Nenhum torneio salvo.</div>
+            <div v-for="t in torneiosSalvos" :key="t.id"
+              class="d-flex align-items-center gap-2 p-2 rounded mb-1 border border-secondary">
+              <div class="flex-grow-1">
+                <div class="fw-semibold small">{{ t.nome }}</div>
+                <div class="text-secondary" style="font-size:.72rem">{{ sistemaNome(t.sistema) }} · {{
+                  t.jogadores.length }} jogadores · {{ statusNome(t.status) }}</div>
+              </div>
+              <button type="button" class="btn btn-outline-warning btn-sm" @click="carregarTorneio(t.id)">Abrir</button>
+              <button type="button" class="btn btn-outline-danger btn-sm" @click="excluirTorneioLista(t.id)"><i
+                  class="bi bi-trash"></i></button>
+            </div>
+          </div>
+          <div class="modal-footer border-secondary"><button type="button" class="btn btn-outline-secondary btn-sm"
+              @click="mostrarListaTorneios=false">Fechar</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Trocar Emparceiramento -->
+    <div v-show="mostrarTrocarEmparceiramento" class="modal-overlay" @click.self="mostrarTrocarEmparceiramento=false">
+      <div class="modal-dialog" style="max-width:500px" @click.stop>
+        <div class="modal-content bg-dark border-secondary">
+          <div class="modal-header border-secondary">
+            <h5 class="modal-title text-warning"><i class="bi bi-arrow-left-right me-2"></i>Trocar Emparceiramento —
+              Rodada {{ rotuloRodada(rodadaAtiva) }}</h5>
+            <button type="button" class="btn-close btn-close-white"
+              @click="mostrarTrocarEmparceiramento=false"></button>
+          </div>
+          <div class="modal-body">
+            <p class="text-secondary small">Selecione dois jogadores para trocar suas posições nesta rodada. Os
+              resultados da rodada serão apagados.</p>
+            <div class="row g-2">
+              <div class="col-6"><label class="form-label small">Jogador A</label><select
+                  class="form-select form-select-sm" v-model="trocarA">
+                  <option value="">Selecionar...</option>
+                  <option v-for="j in torneio?.jogadores" :key="j.id" :value="j.id">{{ j.nome }}</option>
+                </select></div>
+              <div class="col-6"><label class="form-label small">Jogador B</label><select
+                  class="form-select form-select-sm" v-model="trocarB">
+                  <option value="">Selecionar...</option>
+                  <option v-for="j in torneio?.jogadores" :key="j.id" :value="j.id">{{ j.nome }}</option>
+                </select></div>
+            </div>
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+              @click="mostrarTrocarEmparceiramento=false">Cancelar</button>
+            <button type="button" class="btn btn-warning btn-sm" @click="executarTroca"
+              :disabled="!trocarA || !trocarB || trocarA===trocarB"><i class="bi bi-arrow-left-right me-1"></i>
+              Trocar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: FF -->
+    <div v-show="mostrarModalFF" class="modal-overlay" @click.self="mostrarModalFF=false">
+      <div class="modal-dialog modal-sm" @click.stop>
+        <div class="modal-content bg-dark border-secondary">
+          <div class="modal-header border-secondary">
+            <h5 class="modal-title text-warning">Forfeit (FF)</h5>
+            <button type="button" class="btn-close btn-close-white" @click="mostrarModalFF=false"></button>
+          </div>
+          <div class="modal-body" v-if="torneio && ffAlvo.rodada !== null && torneio.rodadas[ffAlvo.rodada]">
+            <p class="text-secondary small mb-3">Quem perde a forfeit?</p>
+            <div class="d-grid gap-2">
+              <button type="button" class="btn btn-outline-danger btn-sm"
+                @click="setResultado(ffAlvo.rodada, ffAlvo.partida, 'FF-B'); mostrarModalFF=false"><i
+                  class="bi bi-x-circle me-1"></i>{{
+                nomeJogador(torneio.rodadas[ffAlvo.rodada].partidas[ffAlvo.partida]?.pretas) }} perde (FF-B)</button>
+              <button type="button" class="btn btn-outline-danger btn-sm"
+                @click="setResultado(ffAlvo.rodada, ffAlvo.partida, 'FF-W'); mostrarModalFF=false"><i
+                  class="bi bi-x-circle me-1"></i>{{
+                nomeJogador(torneio.rodadas[ffAlvo.rodada].partidas[ffAlvo.partida]?.brancas) }} perde (FF-W)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Importar JSON -->
+    <div v-show="mostrarImportJSON" class="modal-overlay" @click.self="mostrarImportJSON=false">
+      <div class="modal-dialog" style="max-width:500px" @click.stop>
+        <div class="modal-content bg-dark border-secondary">
+          <div class="modal-header border-secondary">
+            <h5 class="modal-title text-warning"><i class="bi bi-upload me-2"></i>Importar Torneio JSON</h5>
+            <button type="button" class="btn-close btn-close-white" @click="mostrarImportJSON=false"></button>
+          </div>
+          <div class="modal-body">
+            <textarea class="form-control form-control-sm" rows="10" v-model="textoImportJSON"
+              placeholder='Cole o JSON aqui...'></textarea>
+            <div v-if="erroImportJSON" class="alert alert-danger mt-2 py-2 small">{{ erroImportJSON }}</div>
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+              @click="mostrarImportJSON=false">Cancelar</button>
+            <button type="button" class="btn btn-warning btn-sm" @click="executarImportJSON"><i
+                class="bi bi-check-lg me-1"></i> Importar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Confirmação -->
+    <div v-show="modalConfirma.visivel" class="modal-overlay" style="z-index:1055"
+      @click.self="modalConfirma.visivel=false">
+      <div class="modal-dialog modal-sm" @click.stop>
+        <div class="modal-content bg-dark border-danger">
+          <div class="modal-header border-danger">
+            <h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>{{
+              modalConfirma.titulo }}</h5>
+            <button type="button" class="btn-close btn-close-white" @click="modalConfirma.visivel=false"></button>
+          </div>
+          <div class="modal-body small">{{ modalConfirma.mensagem }}</div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+              @click="modalConfirma.visivel=false">Cancelar</button>
+            <button type="button" class="btn btn-danger btn-sm"
+              @click="() => { modalConfirma.acao(); modalConfirma.visivel=false; }">Confirmar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Banco Global de Jogadores -->
+    <div v-show="mostrarBancoJogadores" class="modal-overlay" @click.self="mostrarBancoJogadores=false">
+      <div class="modal-dialog" style="max-width:760px" @click.stop>
+        <div class="modal-content bg-dark border-info">
+          <div class="modal-header border-info">
+            <h5 class="modal-title text-info"><i class="bi bi-people-fill me-2"></i>Banco Global de Jogadores</h5>
+            <button type="button" class="btn-close btn-close-white" @click="mostrarBancoJogadores=false"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-2 mb-3">
+              <div class="col-md-4">
+                <input type="text" class="form-control form-control-sm" v-model="formBanco.nome" placeholder="Nome *"
+                  @keyup.enter="adicionarAoBanco" />
+              </div>
+              <div class="col-md-2">
+                <input type="number" class="form-control form-control-sm" v-model.number="formBanco.rating"
+                  placeholder="Rating" />
+              </div>
+              <div class="col-md-2">
+                <select class="form-select form-select-sm" v-model="formBanco.titulo">
+                  <option value="">Título</option>
+                  <option>GM</option>
+                  <option>IM</option>
+                  <option>FM</option>
+                  <option>CM</option>
+                  <option>NM</option>
+                  <option>WGM</option>
+                  <option>WIM</option>
+                  <option>WFM</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <button type="button" class="btn btn-info btn-sm w-100" @click="adicionarAoBanco"><i
+                    class="bi bi-plus-lg me-1"></i> Adicionar ao Banco</button>
+              </div>
+            </div>
+            <input type="text" class="form-control form-control-sm mb-2" v-model="buscaBanco"
+              placeholder="Buscar jogador..." />
+            <div style="max-height:420px;overflow-y:auto">
+              <div v-if="bancoPessoasFiltrado.length === 0" class="text-center text-secondary py-4">Nenhum jogador no
+                banco.</div>
+              <div v-for="j in bancoPessoasFiltrado" :key="j.id"
+                class="d-flex align-items-center gap-2 p-2 mb-1 rounded border border-secondary jogador-card"
+                @click="abrirPerfilBanco(j)">
+                <div class="flex-grow-1">
+                  <span class="fw-semibold small">{{ j.nome }}</span>
+                  <span v-if="j.titulo" class="badge ms-1" :class="badgeTitulo(j.titulo)">{{ j.titulo }}</span>
+                  <span class="text-secondary small ms-2">ID: <code class="text-info">{{ j.numericId }}</code></span>
+                  <span class="text-secondary small ms-2">Rating: <strong class="text-warning">{{ j.rating || '?'
+                      }}</strong></span>
+                  <span class="text-secondary small ms-2">· {{ j.historico?.length || 0 }} torneio(s)</span>
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1"
+                  @click.stop="removerDoBanco(j.id)"><i class="bi bi-trash"></i></button>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-secondary">
+            <span class="text-secondary small me-auto">{{ bancoPessoas.length }} jogador(es) no banco</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+              @click="mostrarBancoJogadores=false">Fechar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Perfil do Jogador -->
+    <div v-show="mostrarPerfil && perfilJogador" class="modal-overlay" @click.self="mostrarPerfil=false">
+      <div class="modal-dialog" style="max-width:680px" @click.stop>
+        <div class="modal-content bg-dark border-warning" v-if="perfilJogador">
+          <div class="modal-header border-warning">
+            <div>
+              <h5 class="modal-title text-warning mb-0">{{ perfilJogador.nome }}</h5>
+              <span class="text-secondary" style="font-size:.72rem">ID: <code
+                  class="text-info">{{ perfilJogador.numericId }}</code></span>
+              <span v-if="perfilJogador.titulo" class="badge ms-2" :class="badgeTitulo(perfilJogador.titulo)">{{
+                perfilJogador.titulo }}</span>
+              <span class="text-secondary small ms-2">Rating atual: <strong class="text-warning">{{ perfilJogador.rating
+                  || '—' }}</strong></span>
+            </div>
+            <button type="button" class="btn-close btn-close-white" @click="mostrarPerfil=false"></button>
+          </div>
+          <div class="modal-body">
+            <!-- Stats -->
+            <div class="row g-2 mb-3">
+              <div class="col-4 text-center">
+                <div class="card bg-black border-secondary p-2">
+                  <div class="text-secondary" style="font-size:.72rem">TORNEIOS</div>
+                  <div class="text-warning fw-bold fs-5">{{ perfilJogador.historico?.length || 0 }}</div>
+                </div>
+              </div>
+              <div class="col-4 text-center">
+                <div class="card bg-black border-secondary p-2">
+                  <div class="text-secondary" style="font-size:.72rem">RATING INICIAL</div>
+                  <div class="text-info fw-bold fs-5">{{ perfilJogador.ratingInicial || perfilJogador.rating || '—' }}
+                  </div>
+                </div>
+              </div>
+              <div class="col-4 text-center">
+                <div class="card bg-black border-secondary p-2">
+                  <div class="text-secondary" style="font-size:.72rem">VARIAÇÃO TOTAL</div>
+                  <div class="fw-bold fs-5"
+                    :class="variacaoTotal(perfilJogador) > 0 ? 'rating-up' : variacaoTotal(perfilJogador) < 0 ? 'rating-down' : 'text-secondary'">
+                    {{ variacaoTotal(perfilJogador) > 0 ? '+' : '' }}{{ variacaoTotal(perfilJogador) }}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Gráfico de evolução -->
+            <div v-if="perfilJogador.historico && perfilJogador.historico.length" class="mb-3">
+              <p class="text-secondary small mb-1"><i class="bi bi-graph-up me-1"></i> Evolução do Rating</p>
+              <div style="background:var(--surface-2);border-radius:12px;padding:8px">
+                <canvas :id="'chart-'+perfilJogador.id" height="120"></canvas>
+              </div>
+            </div>
+            <!-- Histórico de torneios -->
+            <p class="text-secondary small mb-1"><i class="bi bi-list-ul me-1"></i> Histórico de Torneios</p>
+            <div v-if="!perfilJogador.historico || !perfilJogador.historico.length" class="text-secondary small">Nenhum
+              torneio registrado ainda.</div>
+            <div class="table-responsive" v-else>
+              <table class="table table-dark table-sm mb-0">
+                <thead class="table-secondary">
+                  <tr>
+                    <th>Torneio</th>
+                    <th>Pos.</th>
+                    <th>Pts</th>
+                    <th>V/E/D</th>
+                    <th>Rating antes</th>
+                    <th>Δ</th>
+                    <th>Rating depois</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="h in [...(perfilJogador.historico||[])].reverse()" :key="h.torneioId">
+                    <td class="small">{{ h.torneioNome }}</td>
+                    <td class="fw-bold">{{ h.posicao }}º</td>
+                    <td>{{ formatarPts(h.pts) }}</td>
+                    <td class="small text-secondary">{{ h.vitorias }}/{{ h.empates }}/{{ h.derrotas }}</td>
+                    <td class="small">{{ h.ratingAntes }}</td>
+                    <td :class="h.delta > 0 ? 'rating-up' : h.delta < 0 ? 'rating-down' : 'rating-eq'" class="fw-bold">
+                      {{ h.delta > 0 ? '+' : '' }}{{ h.delta }}</td>
+                    <td class="text-warning small fw-bold">{{ h.ratingDepois }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-outline-secondary btn-sm" @click="mostrarPerfil=false">Fechar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- #app -->
+
+  <script src="https://unpkg.com/vue@3.4.38/dist/vue.global.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <script>
+    const { createApp, ref, computed, watch, nextTick } = Vue;
+
+    // ── ID numérico de 6 dígitos ──
+    let _numericIdCounter = null;
+    function gerarNumericId(bancoPessoas) {
+      // Encontra o maior ID existente e incrementa
+      const ids = bancoPessoas.map(j => parseInt(j.numericId || '0')).filter(n => !isNaN(n));
+      const max = ids.length ? Math.max(...ids) : 100000;
+      const next = max + 1;
+      return String(next).padStart(6, '0');
+    }
+
+    function uid() { return Math.random().toString(36).slice(2, 9); }
+    function agora() { return Date.now(); }
+    function horaLog(ts) {
+      const d = new Date(ts);
+      return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+    }
+    function formatarPts(v) {
+      if (v === undefined || v === null || isNaN(v)) return '0';
+      const n = Number(v);
+      if (n === Math.floor(n)) return String(n);
+      return n.toFixed(1).replace('.5', '½').replace('.0', '');
+    }
+
+    // ── Elo K-variável ──
+    function fatorK(rating, jogos) {
+      if (jogos < 30) return 40;
+      if (rating >= 2400) return 10;
+      return 20;
+    }
+    function esperado(ra, rb) { return 1 / (1 + Math.pow(10, (rb - ra) / 400)); }
+    function calcularElo(ratingA, ratingB, resultado, jogosA) {
+      const K = fatorK(ratingA || 1200, jogosA || 0);
+      const E = esperado(ratingA || 1200, ratingB || 1200);
+      return Math.round(K * (resultado - E));
+    }
+
+    function novoTorneio(nome, sistema, usarCores) {
+      return {
+        id: uid(), nome, descricao: '', local: '', dataInicio: '', dataFim: '',
+        sistema, numRodadas: 0,
+        pontos: { vitoria: 1, empate: 0.5, bye: 1 },
+        usarCores, byeAuto: true,
+        criteriosDesempate: ['pts', 'vitorias', 'sb', 'head2head', 'buch'],
+        metodoDesempate: 'none',
+        armageddon: { tempoBrancas: 5, tempoPretas: 4, drawOdds: true },
+        minimatch: { partidas: 2, cadencia: 3 },
+        jogadoresDesempate: 'top2',
+        resultadosDesempate: [],
+        jogadores: [], rodadas: [],
+        status: 'setup',
+        eloAplicado: false,
+        log: [], criadoEm: agora(),
+      };
+    }
+
+    function emparceirarRR(jogadores, rodadaIdx, usarCores) {
+      // Exclui abandonados
+      const lista = [...jogadores.filter(j => j.status !== 'withdrew')];
+      if (lista.length % 2 !== 0) lista.push({ id: '__bye__', nome: 'BYE' });
+      const n = lista.length;
+      const fixo = lista[0];
+      let gir = lista.slice(1);
+      for (let r = 0; r < rodadaIdx; r++) gir = [...gir.slice(1), gir[0]];
+      const fila = [fixo, ...gir];
+      const partidas = [];
+      for (let i = 0; i < n / 2; i++) {
+        const a = fila[i], b = fila[n - 1 - i];
+        if (a.id === '__bye__') { partidas.push({ brancas: b.id, pretas: null, resultado: null }); continue; }
+        if (b.id === '__bye__') { partidas.push({ brancas: a.id, pretas: null, resultado: null }); continue; }
+        const inv = usarCores && rodadaIdx % 2 === 1 && i === 0;
+        partidas.push({ brancas: inv ? b.id : a.id, pretas: inv ? a.id : b.id, resultado: null });
+      }
+      return partidas;
+    }
+
+    // ── Histórico de confrontos (usado pelo Suíço) ──
+    function historicoConfrontos(torneio) {
+      const jogou = {}, byes = new Set(), brancas = {}, pretas = {}, ultima = {};
+      torneio.rodadas.forEach(r => {
+        if (r.tiebreak) return;
+        r.partidas.forEach(p => {
+          if (!p.pretas) { byes.add(p.brancas); return; }
+          (jogou[p.brancas] ||= new Set()).add(p.pretas);
+          (jogou[p.pretas] ||= new Set()).add(p.brancas);
+          brancas[p.brancas] = (brancas[p.brancas] || 0) + 1;
+          pretas[p.pretas] = (pretas[p.pretas] || 0) + 1;
+          ultima[p.brancas] = 'B'; ultima[p.pretas] = 'P';
+        });
+      });
+      return { jogou, byes, brancas, pretas, ultima };
+    }
+
+    // ── Suíço: sem repetir adversários, BYE para quem ainda não teve, cores equilibradas ──
+    function emparceirarSwiss(ativos, classificacao, usarCores, hist) {
+      const ordemInicial = new Map(ativos.map((j, i) => [j.id, i]));
+      const ranking = classificacao
+        .filter(j => j.status !== 'withdrew')
+        .sort((a, b) => b.pts - a.pts || (b.rating || 0) - (a.rating || 0) || ordemInicial.get(a.id) - ordemInicial.get(b.id));
+
+      const prefCor = id => (hist.brancas[id] || 0) - (hist.pretas[id] || 0); // >0: jogou mais de brancas
+      const jogaram = (a, b) => hist.jogou[a]?.has(b) || false;
+
+      // Busca com retrocesso. Para cada jogador (do topo), tenta o adversário "ideal" do grupo de pontos
+      // (metade superior x metade inferior), depois os mais próximos; se travar, volta e tenta outro.
+      function buscar(lista, permitirRepeticao) {
+        let nos = 0; const LIMITE = 30000;
+        function rec(rest) {
+          if (!rest.length) return [];
+          if (++nos > LIMITE) return null;
+          const p = rest[0];
+          const mesmo = rest.filter(x => x.pts === p.pts);
+          const ideal = Math.floor(mesmo.length / 2);
+          const cands = rest.slice(1)
+            .filter(q => permitirRepeticao || !jogaram(p.id, q.id))
+            .map(q => {
+              const idx = mesmo.indexOf(q);
+              let c = Math.abs(p.pts - q.pts) * 1000;
+              c += idx >= 0 ? Math.abs(idx - ideal) * 10 : 5 + rest.indexOf(q);
+              if (jogaram(p.id, q.id)) c += 100000;
+              const dp = prefCor(p.id), dq = prefCor(q.id);
+              if ((dp > 0 && dq > 0) || (dp < 0 && dq < 0)) c += 3; // os dois precisam da mesma cor
+              return { q, c };
+            })
+            .sort((x, y) => x.c - y.c);
+          for (const { q } of cands) {
+            const res = rec(rest.filter(x => x !== p && x !== q));
+            if (res) return [[p, q], ...res];
+            if (nos > LIMITE) return null;
+          }
+          return null;
+        }
+        return rec(lista);
+      }
+
+      let bye = null, pares = null, repetiu = false;
+      if (ranking.length % 2 === 1) {
+        const debaixoPraCima = [...ranking].reverse();
+        const semBye = debaixoPraCima.filter(j => !hist.byes.has(j.id));
+        const comBye = debaixoPraCima.filter(j => hist.byes.has(j.id));
+        for (const cand of [...semBye, ...comBye]) {
+          const r = buscar(ranking.filter(x => x !== cand), false);
+          if (r) { bye = cand; pares = r; break; }
+        }
+        if (!pares) {
+          bye = semBye[0] || comBye[0];
+          pares = buscar(ranking.filter(x => x !== bye), true) || [];
+          repetiu = true;
+        }
+      } else {
+        pares = buscar(ranking, false);
+        if (!pares) { pares = buscar(ranking, true) || []; repetiu = true; }
+      }
+
+      const partidas = [];
+      pares.forEach(([a, b], i) => {
+        // a = melhor colocado do par. Decide quem joga de brancas.
+        const inverter = (() => {
+          if (usarCores) {
+            const da = prefCor(a.id), db = prefCor(b.id);
+            if (da !== db) return da > db;                 // quem jogou mais de brancas fica de pretas
+            const ua = hist.ultima[a.id], ub = hist.ultima[b.id];
+            if (ua && ub && ua !== ub) return ua === 'B';  // quem jogou de brancas por último fica de pretas
+          }
+          return i % 2 === 1;                              // sem preferência: alterna por mesa
+        })();
+        const [br, pr] = inverter ? [b, a] : [a, b];
+        partidas.push({ brancas: br.id, pretas: pr.id, resultado: null });
+      });
+      if (bye) partidas.push({ brancas: bye.id, pretas: null, resultado: null });
+      return { partidas, repetiu };
+    }
+
+    // ── Pontos de uma partida de desempate: [brancas, pretas] ──
+    function pontosDesempate(p) {
+      switch (p.resultado) {
+        case '1-0': case 'FF-W': return [1, 0];
+        case '0-1': case 'FF-B': return [0, 1];
+        case '½-½': return (p.armageddon && p.drawOdds) ? [0, 1] : [0.5, 0.5];
+        default: return null;
+      }
+    }
+    function placarDesempate(torneio) {
+      const placar = {};
+      const somar = (id, v) => { placar[id] = (placar[id] || 0) + v; };
+      (torneio.rodadas || []).forEach(r => {
+        if (!r.tiebreak) return;
+        r.partidas.forEach(p => {
+          if (!p.pretas) return;
+          const pts = pontosDesempate(p); if (!pts) return;
+          somar(p.brancas, pts[0]); somar(p.pretas, pts[1]);
+        });
+      });
+      (torneio.resultadosDesempate || []).forEach(r => {
+        const m = { '1-0': [1, 0], '0-1': [0, 1], '½-½': [0.5, 0.5] }[r.resultado]; if (!m) return;
+        somar(r.j1, m[0]); somar(r.j2, m[1]);
+      });
+      return placar;
+    }
+
+    function calcularClassificacao(torneio, banco = []) {
+      const mapa = {};
+      const bancoPorId = new Map(banco.map(b => [b.id, b]));
+      torneio.jogadores.forEach(j => {
+        mapa[j.id] = { ...j, pts: 0, vitorias: 0, empates: 0, derrotas: 0, byes: 0, ffs: 0, oponentes: [], jogos: [], resultados: {}, deltaElo: null, jogosElo: 0 };
+      });
+      const reg = (x, y, sx, sy) => {
+        x.oponentes.push(y.id); y.oponentes.push(x.id);
+        x.jogos.push({ opp: y.id, s: sx }); y.jogos.push({ opp: x.id, s: sy });
+        x.resultados[y.id] = (x.resultados[y.id] || 0) + sx;
+        y.resultados[x.id] = (y.resultados[x.id] || 0) + sy;
+      };
+
+      // Só rodadas normais contam para a pontuação principal
+      const V = torneio.pontos.vitoria, E = torneio.pontos.empate;
+      torneio.rodadas.forEach(r => {
+        if (r.tiebreak) return;
+        r.partidas.forEach(p => {
+          if (!p.resultado) return;
+          const jB = mapa[p.brancas]; const jP = p.pretas ? mapa[p.pretas] : null;
+          if (!jB) return;
+          if (!jP) { jB.pts += torneio.pontos.bye; jB.byes++; return; }
+          if (p.resultado === '1-0') { jB.pts += V; jB.vitorias++; jP.derrotas++; reg(jB, jP, V, 0); }
+          else if (p.resultado === '0-1') { jP.pts += V; jP.vitorias++; jB.derrotas++; reg(jB, jP, 0, V); }
+          else if (p.resultado === '½-½') { jB.pts += E; jB.empates++; jP.pts += E; jP.empates++; reg(jB, jP, E, E); }
+          else if (p.resultado === 'FF-W') { jB.pts += V; jB.vitorias++; jP.ffs++; reg(jB, jP, V, 0); }
+          else if (p.resultado === 'FF-B') { jP.pts += V; jP.vitorias++; jB.ffs++; reg(jB, jP, 0, V); }
+        });
+      });
+
+      const arr = Object.values(mapa);
+      arr.forEach(j => {
+        j.sb = j.jogos.reduce((s, g) => s + g.s * (mapa[g.opp]?.pts || 0), 0);
+        j.buchholz = j.jogos.reduce((s, g) => s + (mapa[g.opp]?.pts || 0), 0);
+      });
+
+      const ativos = arr.filter(j => j.status !== 'withdrew');
+      const abandonados = arr.filter(j => j.status === 'withdrew');
+
+      ativos.sort((a, b) => {
+        for (const c of torneio.criteriosDesempate) {
+          if (c === 'pts' && b.pts !== a.pts) return b.pts - a.pts;
+          if (c === 'vitorias' && b.vitorias !== a.vitorias) return b.vitorias - a.vitorias;
+          if (c === 'sb' && b.sb !== a.sb) return b.sb - a.sb;
+          if (c === 'buch' && b.buchholz !== a.buchholz) return b.buchholz - a.buchholz;
+          if (c === 'head2head') { const av = a.resultados[b.id] || 0, bv = b.resultados[a.id] || 0; if (av !== bv) return bv - av; }
+        }
+        return (b.rating || 0) - (a.rating || 0);
+      });
+
+      // Desempate final: quem disputou entre os líderes sobe conforme o placar do desempate
+      const tb = placarDesempate(torneio);
+      arr.forEach(j => { if (tb[j.id] !== undefined) j.tbPts = tb[j.id]; });
+      let ordenados = ativos;
+      if (ativos.length && Object.keys(tb).length) {
+        const topo = ativos[0].pts;
+        const disputaram = ativos.filter(j => j.pts === topo && tb[j.id] !== undefined).sort((a, b) => tb[b.id] - tb[a.id]);
+        const resto = ativos.filter(j => !(j.pts === topo && tb[j.id] !== undefined));
+        ordenados = [...disputaram, ...resto];
+      }
+
+      abandonados.sort((a, b) => b.pts - a.pts);
+      const sorted = [...ordenados, ...abandonados];
+
+      // ── Elo ──
+      // Se o Elo já foi aplicado, usa o delta gravado no banco (congelado), para não mudar depois.
+      const congelados = new Set();
+      if (torneio.eloAplicado) {
+        sorted.forEach(j => {
+          const h = bancoPorId.get(j.bancoId)?.historico?.find(x => x.torneioId === torneio.id);
+          if (h) { j.deltaElo = h.delta; congelados.add(j.id); }
+        });
+      }
+      // Passa uma única vez pelas partidas. FF e partidas pendentes não contam para Elo.
+      torneio.rodadas.forEach(r => r.partidas.forEach(p => {
+        if (!p.pretas) return;
+        let sB;
+        if (p.resultado === '1-0') sB = 1;
+        else if (p.resultado === '0-1') sB = 0;
+        else if (p.resultado === '½-½') sB = 0.5;
+        else return;
+        const jB = mapa[p.brancas], jP = mapa[p.pretas]; if (!jB || !jP) return;
+        [[jB, jP, sB], [jP, jB, 1 - sB]].forEach(([eu, op, s]) => {
+          if (!eu.rating || congelados.has(eu.id)) return;
+          const jogosBase = bancoPorId.get(eu.bancoId)?.jogosTotais ?? 0; // K depende dos jogos já registrados no banco
+          eu.deltaElo = (eu.deltaElo || 0) + calcularElo(eu.rating, op.rating || 1200, s, jogosBase);
+          eu.jogosElo++;
+        });
+      }));
+      sorted.forEach(j => { if (j.rating && j.deltaElo === null) j.deltaElo = 0; });
+
+      return sorted;
+    }
+
+    // ── Gráfico ──
+    const chartInstances = {};
+    function renderizarGrafico(jogador) {
+      nextTick(() => {
+        const canvasId = 'chart-' + jogador.id;
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        if (chartInstances[jogador.id]) { chartInstances[jogador.id].destroy(); }
+        const hist = jogador.historico || [];
+        if (!hist.length) return;
+        const labels = hist.map(h => h.torneioNome.substring(0, 12));
+        const ratings = [];
+        let r = hist[0].ratingAntes;
+        ratings.push(r);
+        hist.forEach(h => { r = h.ratingDepois; ratings.push(r); });
+        const labelsC = ['Inicial', ...labels];
+        chartInstances[jogador.id] = new Chart(canvas, {
+          type: 'line',
+          data: {
+            labels: labelsC,
+            datasets: [{
+              label: 'Rating',
+              data: ratings,
+              borderColor: '#ffc107',
+              backgroundColor: 'rgba(255,193,7,0.15)',
+              pointBackgroundColor: '#ffc107',
+              tension: 0.3, fill: true,
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: '#aaa', font: { size: 10 } }, grid: { color: '#333' } },
+              y: { ticks: { color: '#aaa', font: { size: 10 } }, grid: { color: '#333' } }
+            }
+          }
+        });
+      });
+    }
+
+    createApp({
+      setup() {
+        // ── Estado global ──
+        const torneiosSalvos = ref([]);
+        const torneioAtivoId = ref(null);
+        const torneio = computed(() => torneiosSalvos.value.find(t => t.id === torneioAtivoId.value) || null);
+        const bancoPessoas = ref([]);
+
+        const abaAtiva = ref('config');
+        const tela = ref('torneios');
+        // ── Tela cheia (comporta-se como app) ──
+        const _el = document.documentElement;
+        const telaCheiaSuportada = !!(_el.requestFullscreen || _el.webkitRequestFullscreen);
+        const telaCheia = ref(false);
+        const _fsAtual = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+        function alternarTelaCheia() {
+          try {
+            if (_fsAtual()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+            else { (_el.requestFullscreen || _el.webkitRequestFullscreen).call(_el); }
+          } catch (e) { }
+        }
+        ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { telaCheia.value = !!_fsAtual(); }));
+        // Tecla F alterna tela cheia (fora de campos de texto)
+        document.addEventListener('keydown', e => {
+          if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) alternarTelaCheia();
+        });
+        const filtrosTorneios = ['Todos', 'Em andamento', 'Aguardando', 'Encerrados'];
+        const filtroTorneios = ref('Todos');
+        const buscaTorneios = ref('');
+        const mostrarBusca = ref(false);
+        const rodadaAtiva = ref(0);
+        const salvo = ref(false);
+
+        // Modais
+        const mostrarNovoTorneio = ref(false);
+        const mostrarListaTorneios = ref(false);
+        const mostrarTrocarEmparceiramento = ref(false);
+        const mostrarModalFF = ref(false);
+        const mostrarImportJSON = ref(false);
+        const textoImportJSON = ref('');
+        const erroImportJSON = ref('');
+        const modalConfirma = ref({ visivel: false, titulo: '', mensagem: '', acao: () => { } });
+        const mostrarBancoJogadores = ref(false);
+        const mostrarPerfil = ref(false);
+
+        // Forms
+        const formNovoTorneio = ref({ nome: '', sistema: 'rr1', usarCores: true });
+        const formJogador = ref({ nome: '', rating: '', titulo: '' });
+        const formBanco = ref({ nome: '', rating: '', titulo: '' });
+        const listaImportar = ref('');
+        const buscaJogador = ref('');
+        const buscaBanco = ref('');
+        const buscaInscricao = ref('');
+        const trocarA = ref(''); const trocarB = ref('');
+        const jogadorEditando = ref(null);
+        const coresArmageddon = ref(null);
+        const formDesempate = ref({ j1: '', resultado: '', j2: '' });
+        const ffAlvo = ref({ rodada: null, partida: null });
+        const perfilJogador = ref(null);
+        const aviso = ref(null);
+        let avisoTimer = null;
+        function mostrarAviso(msg, tipo = 'warning') {
+          aviso.value = { msg, tipo };
+          clearTimeout(avisoTimer);
+          avisoTimer = setTimeout(() => { aviso.value = null; }, 9000);
+        }
+
+        const abas = [
+          { id: 'config', nome: 'Configuração', icon: 'bi bi-gear-fill' },
+          { id: 'jogadores', nome: 'Jogadores', icon: 'bi bi-people-fill' },
+          { id: 'rodadas', nome: 'Rodadas', icon: 'bi bi-calendar-week-fill' },
+          { id: 'classificacao', nome: 'Classificação', icon: 'bi bi-trophy-fill' },
+          { id: 'desempate', nome: 'Desempate', icon: 'bi bi-lightning-charge-fill' },
+        ];
+
+        const nomesCriterio = {
+          pts: 'Pontuação', vitorias: 'Número de Vitórias', sb: 'Sonneborn-Berger (SB)',
+          head2head: 'Confronto Direto', buch: 'Buchholz',
+        };
+
+        // ── Persistência ──
+        function salvarDados() {
+          try {
+            localStorage.setItem('torneiopro_v3', JSON.stringify(torneiosSalvos.value));
+            localStorage.setItem('torneiopro_ativo', torneioAtivoId.value || '');
+            localStorage.setItem('torneiopro_banco', JSON.stringify(bancoPessoas.value));
+            salvo.value = true;
+            setTimeout(() => salvo.value = false, 1500);
+          } catch (e) { }
+        }
+        function carregarDados() {
+          try {
+            const raw = localStorage.getItem('torneiopro_v3');
+            if (raw) torneiosSalvos.value = JSON.parse(raw);
+            else {
+              const v2 = localStorage.getItem('torneiopro_v2');
+              if (v2) torneiosSalvos.value = JSON.parse(v2);
+            }
+            const aid = localStorage.getItem('torneiopro_ativo');
+            if (aid && torneiosSalvos.value.find(t => t.id === aid)) torneioAtivoId.value = aid;
+            const banco = localStorage.getItem('torneiopro_banco');
+            if (banco) bancoPessoas.value = JSON.parse(banco);
+            // Migrar: garantir numericId em todos do banco
+            bancoPessoas.value.forEach((j, idx) => {
+              if (!j.numericId) j.numericId = String(100001 + idx).padStart(6, '0');
+            });
+          } catch (e) { }
+        }
+
+        watch(torneiosSalvos, salvarDados, { deep: true });
+        watch(torneioAtivoId, salvarDados);
+        watch(bancoPessoas, salvarDados, { deep: true });
+        carregarDados();
+
+        // ── Computed ──
+        const statusLabel = computed(() => ({ setup: 'Configurando', running: 'Em Andamento', tiebreak: 'Desempate', finished: 'Encerrado' }[torneio.value?.status] || ''));
+        const statusBadgeClass = computed(() => ({ setup: 'bg-secondary', running: 'bg-success', tiebreak: 'bg-warning text-dark', finished: 'bg-light text-dark' }[torneio.value?.status] || 'bg-secondary'));
+        const rodadasAutoLabel = computed(() => {
+          const t = torneio.value; if (!t || t.jogadores.length < 2) return '—';
+          const n = t.jogadores.length;
+          if (t.sistema === 'rr1') return `${n % 2 === 0 ? n - 1 : n} rodadas`;
+          if (t.sistema === 'rr2') return `${(n % 2 === 0 ? n - 1 : n) * 2} rodadas`;
+          return `${Math.ceil(Math.log2(n))} rodadas`;
+        });
+        const classificacao = computed(() => torneio.value ? calcularClassificacao(torneio.value, bancoPessoas.value) : []);
+        const classificacaoFiltrada = computed(() => {
+          const q = buscaJogador.value.toLowerCase();
+          return q ? classificacao.value.filter(j => j.nome.toLowerCase().includes(q)) : classificacao.value;
+        });
+        const labelMetodoDesempate = computed(() => ({ armageddon: 'Armageddon', minimatch: 'Mini-match', blitz: 'Blitz/Rápida', none: '—' }[torneio.value?.metodoDesempate] || '—'));
+        const bancoPessoasFiltrado = computed(() => {
+          const q = buscaBanco.value.toLowerCase();
+          return q ? bancoPessoas.value.filter(j => j.nome.toLowerCase().includes(q)) : bancoPessoas.value;
+        });
+        const sugestoesInscricao = computed(() => {
+          const q = buscaInscricao.value.toLowerCase();
+          if (!q) return [];
+          const inscritos = new Set((torneio.value?.jogadores || []).map(j => j.bancoId).filter(Boolean));
+          return bancoPessoas.value.filter(j => j.nome.toLowerCase().includes(q) && !inscritos.has(j.id)).slice(0, 8);
+        });
+
+        // Quantas rodadas normais (não tiebreak)
+        const rodadasNormaisCount = computed(() => {
+          return (torneio.value?.rodadas || []).filter(r => !r.tiebreak).length;
+        });
+        // Pode gerar rodada normal se não atingiu numRodadas
+        const podeGerarRodadaNormal = computed(() => {
+          const t = torneio.value; if (!t) return false;
+          return rodadasNormaisCount.value < t.numRodadas;
+        });
+
+        // ── Desempate: quem está empatado no topo, quem disputa e quem venceu ──
+        const placarDesempateAtual = computed(() => torneio.value ? placarDesempate(torneio.value) : {});
+        const lideresEmpatados = computed(() => {
+          const ativos = classificacao.value.filter(j => j.status !== 'withdrew');
+          if (!ativos.length) return [];
+          const topo = ativos[0].pts;
+          return ativos.filter(j => j.pts === topo);
+        });
+        const candidatosDesempate = computed(() => {
+          const t = torneio.value; if (!t) return [];
+          const lideres = lideresEmpatados.value;
+          const tb = placarDesempateAtual.value;
+          const participantes = lideres.filter(j => tb[j.id] !== undefined);
+          if (participantes.length >= 2) {
+            // Já houve desempate: só continuam os que estão no topo do placar do desempate
+            const max = Math.max(...participantes.map(j => tb[j.id]));
+            return participantes.filter(j => tb[j.id] === max);
+          }
+          return t.jogadoresDesempate === 'top2' ? lideres.slice(0, 2) : lideres;
+        });
+        const vencedorDesempate = computed(() => {
+          const t = torneio.value; if (!t) return null;
+          const temTB = t.rodadas.some(r => r.tiebreak) || (t.resultadosDesempate || []).length > 0;
+          if (!temTB || lideresEmpatados.value.length < 2) return null;
+          if (t.rodadas.some((r, i) => r.tiebreak && !rodadaCompleta(i))) return null;
+          const g = candidatosDesempate.value;
+          return g.length === 1 ? g[0] : null;
+        });
+        const desempateIndeciso = computed(() => {
+          const t = torneio.value; if (!t) return false;
+          const temTB = t.rodadas.some(r => r.tiebreak) || (t.resultadosDesempate || []).length > 0;
+          if (!temTB || vencedorDesempate.value || lideresEmpatados.value.length < 2) return false;
+          return !t.rodadas.some((r, i) => r.tiebreak && !rodadaCompleta(i));
+        });
+
+        // ── Banco Global ──
+        function proximoNumericId() {
+          return gerarNumericId(bancoPessoas.value);
+        }
+
+        function abrirBancoJogadores() { mostrarBancoJogadores.value = true; }
+        function adicionarAoBanco(opts = {}) {
+          const nome = (opts.nome || formBanco.value.nome || '').trim();
+          if (!nome) return null;
+          const rating = opts.rating || formBanco.value.rating || 1200;
+          const titulo = opts.titulo || formBanco.value.titulo || '';
+          const numericId = proximoNumericId();
+          const novoJ = {
+            id: uid(),
+            numericId,
+            nome,
+            rating: rating || 1200,
+            ratingInicial: rating || 1200,
+            titulo,
+            jogosTotais: 0,
+            historico: [],
+          };
+          bancoPessoas.value.push(novoJ);
+          formBanco.value = { nome: '', rating: '', titulo: '' };
+          return novoJ;
+        }
+        function removerDoBanco(id) {
+          bancoPessoas.value = bancoPessoas.value.filter(j => j.id !== id);
+        }
+        function inscreverDoBanco(bancoJ) {
+          const t = torneio.value;
+          if (!t) return;
+          if (t.jogadores.find(j => j.bancoId === bancoJ.id)) return;
+          t.jogadores.push({
+            id: uid(),
+            bancoId: bancoJ.id,
+            numericId: bancoJ.numericId,
+            nome: bancoJ.nome,
+            rating: bancoJ.rating,
+            titulo: bancoJ.titulo || '',
+            status: 'active',
+          });
+          buscaInscricao.value = '';
+          registrarLog(`${bancoJ.nome} inscrito do banco global`);
+        }
+
+        // ── Perfil ──
+        function abrirPerfilBanco(j) {
+          perfilJogador.value = j;
+          mostrarPerfil.value = true;
+          if (j.historico && j.historico.length) renderizarGrafico(j);
+        }
+        function abrirPerfilTorneio(j) {
+          if (j.bancoId) {
+            const b = bancoPessoas.value.find(p => p.id === j.bancoId);
+            if (b) { abrirPerfilBanco(b); return; }
+          }
+          perfilJogador.value = { ...j, historico: [] };
+          mostrarPerfil.value = true;
+        }
+        function variacaoTotal(j) {
+          if (!j?.historico?.length) return 0;
+          return (j.rating || 0) - (j.ratingInicial || j.rating || 0);
+        }
+
+        // ── Sincronizar jogador do torneio → banco global ──
+        function sincronizarJogadorNoBanco(jogador) {
+          // Verifica se já tem bancoId
+          if (jogador.bancoId) {
+            const bp = bancoPessoas.value.find(p => p.id === jogador.bancoId);
+            if (bp) return; // já existe
+          }
+          // Verifica se já existe pelo nome (fuzzy não — exato)
+          const existente = bancoPessoas.value.find(p => p.nome.toLowerCase() === jogador.nome.toLowerCase());
+          if (existente) {
+            // Linka
+            jogador.bancoId = existente.id;
+            jogador.numericId = existente.numericId;
+            return;
+          }
+          // Cria novo no banco
+          const numericId = proximoNumericId();
+          const novoJ = {
+            id: uid(),
+            numericId,
+            nome: jogador.nome,
+            rating: jogador.rating || 1200,
+            ratingInicial: jogador.rating || 1200,
+            titulo: jogador.titulo || '',
+            jogosTotais: 0,
+            historico: [],
+          };
+          bancoPessoas.value.push(novoJ);
+          jogador.bancoId = novoJ.id;
+          jogador.numericId = numericId;
+        }
+
+        // ── Aplicar Elo ao encerrar ──
+        function aplicarEloTorneio() {
+          const t = torneio.value;
+          if (!t || t.eloAplicado) return;
+          // Primeiro sincroniza todos os jogadores no banco
+          t.jogadores.forEach(j => sincronizarJogadorNoBanco(j));
+          const cls = calcularClassificacao(t, bancoPessoas.value);
+          cls.forEach((j, idx) => {
+            if (!j.bancoId) return;
+            const bp = bancoPessoas.value.find(p => p.id === j.bancoId);
+            if (!bp) return;
+            const ratingAntes = bp.rating || 1200;
+            const delta = j.deltaElo || 0;
+            bp.rating = Math.max(100, ratingAntes + delta);
+            bp.jogosTotais = (bp.jogosTotais || 0) + (j.jogosElo || 0); // só partidas jogadas (sem FF/BYE)
+            if (!bp.historico) bp.historico = [];
+            bp.historico.push({
+              torneioId: t.id,
+              torneioNome: t.nome,
+              posicao: j.status === 'withdrew' ? null : idx + 1,
+              pts: j.pts,
+              vitorias: j.vitorias,
+              empates: j.empates,
+              derrotas: j.derrotas,
+              ratingAntes,
+              delta,
+              ratingDepois: bp.rating,
+              data: agora(),
+            });
+          });
+          t.eloAplicado = true;
+          registrarLog('Rating Elo aplicado ao banco de jogadores');
+        }
+
+        // ── Torneios ──
+        const torneiosFiltrados = computed(() => {
+          const f = filtroTorneios.value, q = buscaTorneios.value.trim().toLowerCase();
+          const grupos = { 'Em andamento': ['running', 'tiebreak'], 'Aguardando': ['setup'], 'Encerrados': ['finished'] };
+          return torneiosSalvos.value.filter(t => (f === 'Todos' || (grupos[f] || []).includes(t.status)) && (!q || t.nome.toLowerCase().includes(q)));
+        });
+        function progressoTorneio(t) {
+          const total = t.numRodadas || (t.rodadas ? t.rodadas.length : 0) || 0;
+          const feitas = Math.min(total, (t.rodadas || []).filter(r => !r.tiebreak).length);
+          return { total, feitas, pct: total ? Math.round(feitas / total * 100) : 0 };
+        }
+        function irTorneios() { tela.value = 'torneios'; }
+        function abrirTorneio(id) {
+          carregarTorneio(id); tela.value = 'detalhe';
+          const st = torneio.value?.status; abaAtiva.value = st === 'setup' ? 'config' : 'rodadas';
+          window.scrollTo({ top: 0 });
+        }
+        function irClassificacao() {
+          if (!torneio.value) { tela.value = 'torneios'; return; }
+          tela.value = 'detalhe'; abaAtiva.value = 'classificacao';
+        }
+        watch(torneio, t => { if (!t) tela.value = 'torneios'; });
+        function abrirNovoTorneio() { formNovoTorneio.value = { nome: '', sistema: 'rr1', usarCores: true }; mostrarNovoTorneio.value = true; }
+        function abrirListaTorneios() { mostrarListaTorneios.value = true; }
+        function criarTorneio() {
+          if (!formNovoTorneio.value.nome.trim()) return;
+          const t = novoTorneio(formNovoTorneio.value.nome.trim(), formNovoTorneio.value.sistema, formNovoTorneio.value.usarCores);
+          torneiosSalvos.value.push(t);
+          torneioAtivoId.value = t.id;
+          mostrarNovoTorneio.value = false;
+          abaAtiva.value = 'config'; tela.value = 'detalhe';
+          registrarLog('Torneio criado');
+        }
+        function carregarTorneio(id) { torneioAtivoId.value = id; mostrarListaTorneios.value = false; rodadaAtiva.value = Math.max(0, (torneio.value?.rodadas.length || 1) - 1); }
+        function excluirTorneioLista(id) { torneiosSalvos.value = torneiosSalvos.value.filter(t => t.id !== id); if (torneioAtivoId.value === id) torneioAtivoId.value = null; }
+        function confirmarExclusao() {
+          modalConfirma.value = { visivel: true, titulo: 'Excluir Torneio', mensagem: `Excluir "${torneio.value?.nome}"? Esta ação não pode ser desfeita.`, acao: () => excluirTorneioLista(torneioAtivoId.value) };
+        }
+        function calcularRodadasAuto() {
+          const t = torneio.value; if (!t || t.jogadores.length < 2) return;
+          const n = t.jogadores.filter(j => j.status !== 'withdrew').length;
+          if (t.sistema === 'rr1') t.numRodadas = n % 2 === 0 ? n - 1 : n;
+          else if (t.sistema === 'rr2') t.numRodadas = (n % 2 === 0 ? n - 1 : n) * 2;
+          else t.numRodadas = Math.ceil(Math.log2(n));
+        }
+        function iniciarTorneio() {
+          const t = torneio.value; if (!t || t.jogadores.length < 2) return;
+          // Sincroniza todos no banco ao iniciar
+          t.jogadores.forEach(j => sincronizarJogadorNoBanco(j));
+          if (!t.numRodadas) calcularRodadasAuto();
+          t.status = 'running'; t.rodadas = [];
+          gerarProximaRodada(); abaAtiva.value = 'rodadas'; rodadaAtiva.value = 0;
+          registrarLog('Torneio iniciado');
+        }
+
+        // Rodadas normais ainda com resultado pendente?
+        function rodadasNormaisIncompletas() {
+          const t = torneio.value; if (!t) return false;
+          return t.rodadas.some((r, i) => !r.tiebreak && !rodadaCompleta(i));
+        }
+        // Numeração separada: R1, R2... para normais e TB1, TB2... para desempate
+        function numeroRodada(i) {
+          const t = torneio.value; if (!t || !t.rodadas[i]) return i + 1;
+          const tb = !!t.rodadas[i].tiebreak;
+          return t.rodadas.slice(0, i + 1).filter(r => !!r.tiebreak === tb).length;
+        }
+        function rotuloRodada(i) {
+          const t = torneio.value;
+          return (t?.rodadas[i]?.tiebreak ? 'TB' : 'R') + numeroRodada(i);
+        }
+
+        function gerarProximaRodada() {
+          const t = torneio.value; if (!t) return;
+          if (rodadasNormaisCount.value >= t.numRodadas) return; // já tem todas as rodadas normais
+          if (t.sistema === 'swiss' && rodadasNormaisIncompletas()) {
+            mostrarAviso('Lance todos os resultados da rodada atual antes de gerar a próxima: o Suíço depende da classificação.');
+            return;
+          }
+          _gerarRodada();
+        }
+
+        function gerarRodadaExtra() {
+          const t = torneio.value; if (!t) return;
+          if (t.sistema === 'swiss' && rodadasNormaisIncompletas()) {
+            mostrarAviso('Lance todos os resultados da rodada atual antes de gerar a próxima: o Suíço depende da classificação.');
+            return;
+          }
+          t.numRodadas += 1; // incrementa o limite
+          _gerarRodada();
+        }
+
+        // Rodada normal (Round Robin ou Suíço)
+        function _gerarRodada() {
+          const t = torneio.value; if (!t) return;
+          const ativos = t.jogadores.filter(j => j.status !== 'withdrew');
+          const normaisGeradas = rodadasNormaisCount.value;
+          let partidas, repetiu = false;
+          if (t.sistema === 'swiss') {
+            const r = emparceirarSwiss(ativos, calcularClassificacao(t, bancoPessoas.value), t.usarCores, historicoConfrontos(t));
+            partidas = r.partidas; repetiu = r.repetiu;
+          } else if (t.sistema === 'rr2') {
+            const metade = Math.floor(t.numRodadas / 2);
+            const rr = normaisGeradas < metade ? normaisGeradas : normaisGeradas - metade;
+            partidas = emparceirarRR(ativos, rr, t.usarCores);
+            if (normaisGeradas >= metade) partidas = partidas.map(p => ({ brancas: p.pretas || p.brancas, pretas: p.pretas ? p.brancas : null, resultado: null }));
+          } else {
+            partidas = emparceirarRR(ativos, normaisGeradas, t.usarCores);
+          }
+          // BYE automático: lança o resultado do BYE ao gerar a rodada
+          if (t.byeAuto !== false) partidas.forEach(p => { if (!p.pretas) p.resultado = 'BYE'; });
+          t.rodadas.push({ partidas, tiebreak: false });
+          rodadaAtiva.value = t.rodadas.length - 1;
+          registrarLog(`Rodada ${numeroRodada(t.rodadas.length - 1)} gerada`);
+          if (repetiu) mostrarAviso('Não foi possível evitar todos os confrontos repetidos nesta rodada (há mais rodadas do que adversários possíveis). Confira os pares.');
+        }
+
+        // Rodada de desempate: só entre os empatados no 1º lugar, conforme o método configurado
+        function gerarRodadaDesempate() {
+          const t = torneio.value; if (!t || t.status !== 'running') return;
+          if (t.metodoDesempate === 'none') { mostrarAviso('Nenhum método de desempate configurado.'); return; }
+          if (rodadasNormaisCount.value < t.numRodadas || rodadasNormaisIncompletas()) {
+            mostrarAviso('Gere e conclua todas as rodadas normais antes do desempate.'); return;
+          }
+          if (t.rodadas.some((r, i) => r.tiebreak && !rodadaCompleta(i))) {
+            mostrarAviso('Conclua a rodada de desempate anterior antes de gerar outra.'); return;
+          }
+          if (lideresEmpatados.value.length < 2) {
+            mostrarAviso('Não há empate de pontos no 1º lugar: nada a desempatar.', 'info'); return;
+          }
+          const grupo = candidatosDesempate.value;
+          if (grupo.length < 2) {
+            mostrarAviso(`O desempate já está decidido: ${grupo[0]?.nome || ''} venceu.`, 'info'); return;
+          }
+          const ids = grupo.map(j => j.id);
+          const metodo = t.metodoDesempate;
+          const partidas = [];
+          if (metodo === 'armageddon' && ids.length === 2) {
+            let c = coresArmageddon.value;
+            if (!c || !ids.includes(c.brancasId) || !ids.includes(c.pretasId)) c = sortearCoresArmageddon();
+            if (!c) return;
+            const odds = !!t.armageddon.drawOdds;
+            partidas.push({
+              brancas: c.brancasId, pretas: c.pretasId, resultado: null, armageddon: true, drawOdds: odds,
+              nota: `Armageddon: brancas ${t.armageddon.tempoBrancas} min × pretas ${t.armageddon.tempoPretas} min${odds ? ' — empate vale vitória das pretas' : ''}`,
+            });
+          } else {
+            if (metodo === 'armageddon') mostrarAviso('O Armageddon é disputado entre dois jogadores; com mais empatados foi gerado um todos-contra-todos.', 'info');
+            // Mini-match: N partidas por par (cores alternadas). Blitz: 2 partidas entre dois jogadores, 1 por par se forem mais.
+            const jogosPorPar = metodo === 'minimatch' ? Math.max(2, t.minimatch.partidas) : (ids.length === 2 ? 2 : 1);
+            for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) for (let k = 0; k < jogosPorPar; k++) {
+              const inv = k % 2 === 1;
+              partidas.push({ brancas: inv ? ids[j] : ids[i], pretas: inv ? ids[i] : ids[j], resultado: null });
+            }
+          }
+          t.rodadas.push({ partidas, tiebreak: true, metodo });
+          rodadaAtiva.value = t.rodadas.length - 1;
+          abaAtiva.value = 'rodadas';
+          registrarLog(`Rodada de desempate (${labelMetodoDesempate.value}) entre: ${grupo.map(j => j.nome).join(', ')}`);
+        }
+
+        function encerrarTorneio() {
+          const t = torneio.value; if (!t) return;
+          t.status = 'finished';
+          registrarLog('Torneio encerrado');
+        }
+
+        // ── Jogadores no torneio ──
+        function adicionarJogador() {
+          const t = torneio.value; if (!t || !formJogador.value.nome.trim()) return;
+          // Verifica se já existe no banco
+          let bancoJ = bancoPessoas.value.find(p => p.nome.toLowerCase() === formJogador.value.nome.trim().toLowerCase());
+          if (!bancoJ) {
+            // Cria no banco automaticamente
+            const numericId = proximoNumericId();
+            bancoJ = {
+              id: uid(),
+              numericId,
+              nome: formJogador.value.nome.trim(),
+              rating: formJogador.value.rating || 1200,
+              ratingInicial: formJogador.value.rating || 1200,
+              titulo: formJogador.value.titulo || '',
+              jogosTotais: 0,
+              historico: [],
+            };
+            bancoPessoas.value.push(bancoJ);
+          }
+          t.jogadores.push({
+            id: uid(),
+            bancoId: bancoJ.id,
+            numericId: bancoJ.numericId,
+            nome: bancoJ.nome,
+            rating: formJogador.value.rating || bancoJ.rating,
+            titulo: formJogador.value.titulo || bancoJ.titulo || '',
+            status: 'active',
+          });
+          registrarLog(`Jogador adicionado: ${formJogador.value.nome.trim()} (ID ${bancoJ.numericId})`);
+          formJogador.value = { nome: '', rating: '', titulo: '' };
+        }
+        function removerJogador(id) {
+          const t = torneio.value; if (!t) return;
+          const j = t.jogadores.find(x => x.id === id);
+          t.jogadores = t.jogadores.filter(x => x.id !== id);
+          registrarLog(`Jogador removido: ${j?.nome}`);
+        }
+        function importarJogadores() {
+          const t = torneio.value; if (!t || !listaImportar.value.trim()) return;
+          let count = 0;
+          listaImportar.value.trim().split('\n').forEach(linha => {
+            const partes = linha.split(';');
+            const nome = partes[0]?.trim(); if (!nome) return;
+            const rating = partes[1] ? parseInt(partes[1]) || null : null;
+            const titulo = partes[2]?.trim() || '';
+            // Busca ou cria no banco
+            let bancoJ = bancoPessoas.value.find(p => p.nome.toLowerCase() === nome.toLowerCase());
+            if (!bancoJ) {
+              const numericId = proximoNumericId();
+              bancoJ = {
+                id: uid(), numericId, nome,
+                rating: rating || 1200, ratingInicial: rating || 1200,
+                titulo, jogosTotais: 0, historico: [],
+              };
+              bancoPessoas.value.push(bancoJ);
+            }
+            t.jogadores.push({ id: uid(), bancoId: bancoJ.id, numericId: bancoJ.numericId, nome, rating, titulo, status: 'active' });
+            count++;
+          });
+          listaImportar.value = '';
+          registrarLog(`${count} jogadores importados`);
+        }
+        function ordenarPorRating() {
+          const t = torneio.value; if (!t) return;
+          t.jogadores.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        }
+
+        // ── Resultados ──
+        function setResultado(rIdx, pIdx, resultado) {
+          const t = torneio.value; if (!t || !t.rodadas[rIdx]) return;
+          const prev = t.rodadas[rIdx].partidas[pIdx].resultado;
+          t.rodadas[rIdx].partidas[pIdx].resultado = resultado;
+          const p = t.rodadas[rIdx].partidas[pIdx];
+          const rLabel = rotuloRodada(rIdx);
+          registrarLog(`${rLabel} #${pIdx + 1}: ${nomeJogador(p.brancas)} vs ${nomeJogador(p.pretas || '__bye__')} → ${resultado}${prev ? ` (era ${prev})` : ''}`);
+        }
+        function limparResultado(rIdx, pIdx) { const t = torneio.value; if (!t) return; t.rodadas[rIdx].partidas[pIdx].resultado = null; }
+        function abrirModalFF(rIdx, pIdx) { ffAlvo.value = { rodada: rIdx, partida: pIdx }; mostrarModalFF.value = true; }
+        function rodadaCompleta(rIdx) { const t = torneio.value; if (!t || !t.rodadas[rIdx]) return false; return t.rodadas[rIdx].partidas.every(p => p.resultado !== null); }
+        function partidasConcluidasNaRodada(rIdx) { const t = torneio.value; if (!t || !t.rodadas[rIdx]) return 0; return t.rodadas[rIdx].partidas.filter(p => p.resultado !== null).length; }
+        function marcarFFAutomatico() {
+          const t = torneio.value; if (!t || rodadaAtiva.value >= t.rodadas.length) return;
+          let count = 0;
+          t.rodadas[rodadaAtiva.value].partidas.forEach(p => {
+            if (p.resultado || !p.pretas) return;
+            const jB = t.jogadores.find(j => j.id === p.brancas), jP = t.jogadores.find(j => j.id === p.pretas);
+            if (jB?.status === 'withdrew' && jP?.status !== 'withdrew') { p.resultado = 'FF-B'; count++; }
+            else if (jP?.status === 'withdrew' && jB?.status !== 'withdrew') { p.resultado = 'FF-W'; count++; }
+          });
+          registrarLog(`FF automático: ${count} partidas marcadas`);
+        }
+
+        // ── Emparceiramento ──
+        function executarTroca() {
+          const t = torneio.value; if (!t || !trocarA.value || !trocarB.value || trocarA.value === trocarB.value) return;
+          const rodada = t.rodadas[rodadaAtiva.value]; if (!rodada) return;
+          const a = trocarA.value, b = trocarB.value;
+          rodada.partidas.forEach(p => {
+            if (p.brancas === a) p.brancas = b; else if (p.brancas === b) p.brancas = a;
+            if (p.pretas === a) p.pretas = b; else if (p.pretas === b) p.pretas = a;
+            p.resultado = null;
+          });
+          registrarLog(`Emparceiramento trocado: ${nomeJogador(a)} ↔ ${nomeJogador(b)}`);
+          mostrarTrocarEmparceiramento.value = false; trocarA.value = ''; trocarB.value = '';
+        }
+        function moverCriterio(i, dir) {
+          const t = torneio.value; if (!t) return;
+          const arr = t.criteriosDesempate; const j = i + dir;
+          if (j < 0 || j >= arr.length) return;
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+
+        // ── Cross-table: matriz calculada uma única vez (só rodadas normais) ──
+        const crossMatriz = computed(() => {
+          const t = torneio.value; if (!t) return {};
+          const m = {};
+          const add = (a, b, simbolo, pts) => {
+            const c = (m[a] ||= {});
+            const x = (c[b] ||= { simbolos: [], pts: 0 });
+            x.simbolos.push(simbolo); x.pts += pts;
+          };
+          const tabela = { '1-0': ['1', '0', 1, 0], '0-1': ['0', '1', 0, 1], '½-½': ['½', '½', 0.5, 0.5], 'FF-W': ['+', '−', 1, 0], 'FF-B': ['−', '+', 0, 1] };
+          t.rodadas.forEach(r => {
+            if (r.tiebreak) return;
+            r.partidas.forEach(p => {
+              if (!p.resultado || !p.pretas) return;
+              const x = tabela[p.resultado]; if (!x) return;
+              add(p.brancas, p.pretas, x[0], x[2]);
+              add(p.pretas, p.brancas, x[1], x[3]);
+            });
+          });
+          return m;
+        });
+        function celulaCross(a, b) {
+          const x = crossMatriz.value[a]?.[b];
+          if (!x) return { texto: '·', classe: 'text-secondary' };
+          const media = x.pts / x.simbolos.length;
+          const classe = media > 0.5 ? 'text-success fw-bold' : media < 0.5 ? 'text-danger' : 'text-primary';
+          return { texto: x.simbolos.join(' '), classe };
+        }
+
+        // ── Desempate ──
+        function sortearCoresArmageddon() {
+          const grupo = candidatosDesempate.value;
+          if (grupo.length < 2) { mostrarAviso('É preciso haver ao menos dois jogadores empatados no 1º lugar para sortear as cores.', 'info'); return null; }
+          const dois = grupo.slice(0, 2);
+          const [b, p] = Math.random() < 0.5 ? [dois[0], dois[1]] : [dois[1], dois[0]];
+          coresArmageddon.value = { brancasId: b.id, pretasId: p.id, brancas: b.nome, pretas: p.nome };
+          registrarLog(`Armageddon sorteado: Brancas → ${b.nome}`);
+          return coresArmageddon.value;
+        }
+        function registrarDesempate() {
+          const t = torneio.value; if (!t || !formDesempate.value.j1 || !formDesempate.value.j2 || !formDesempate.value.resultado) return;
+          t.resultadosDesempate.push({ j1: formDesempate.value.j1, j2: formDesempate.value.j2, resultado: formDesempate.value.resultado, ts: agora() });
+          registrarLog(`Desempate avulso: ${nomeJogador(formDesempate.value.j1)} vs ${nomeJogador(formDesempate.value.j2)} → ${formDesempate.value.resultado}`);
+          formDesempate.value = { j1: '', resultado: '', j2: '' };
+        }
+
+        // ── Export ──
+        function exportarJSON() {
+          const t = torneio.value; if (!t) return;
+          const blob = new Blob([JSON.stringify(t, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${t.nome.replace(/\s+/g, '_')}.json`; a.click();
+        }
+        function executarImportJSON() {
+          erroImportJSON.value = '';
+          try {
+            const t = JSON.parse(textoImportJSON.value);
+            if (!t.nome || !Array.isArray(t.jogadores)) throw new Error('JSON inválido ou incompleto');
+            if (!t.id) t.id = uid();
+            torneiosSalvos.value.push(t); torneioAtivoId.value = t.id;
+            mostrarImportJSON.value = false; textoImportJSON.value = '';
+            registrarLog('Torneio importado via JSON');
+          } catch (e) { erroImportJSON.value = 'Erro: ' + e.message; }
+        }
+        function copiarClassificacao() {
+          const t = torneio.value; if (!t) return;
+          let txt = `=== ${t.nome} — Classificação ===\n#    Jogador                   Pts   V    E    D\n${'-'.repeat(52)}\n`;
+          classificacao.value.forEach((j, i) => { txt += `${String(j.status === 'withdrew' ? '—' : i + 1).padEnd(5)}${j.nome.padEnd(26)}${formatarPts(j.pts).padEnd(6)}${String(j.vitorias).padEnd(5)}${String(j.empates).padEnd(5)}${j.derrotas}\n`; });
+          navigator.clipboard.writeText(txt).catch(() => { });
+          registrarLog('Classificação copiada');
+        }
+        function copiarRodada() {
+          const t = torneio.value; if (!t || !t.rodadas[rodadaAtiva.value]) return;
+          const r = t.rodadas[rodadaAtiva.value];
+          const label = r.tiebreak ? `Rodada Desempate` : `Rodada ${rodadaAtiva.value + 1}`;
+          let txt = `=== ${t.nome} — ${label} ===\n`;
+          r.partidas.forEach((p, i) => { txt += `${i + 1}. ${nomeJogador(p.brancas)} vs ${nomeJogador(p.pretas || '__bye__')} → ${p.resultado || '(pendente)'}\n`; });
+          navigator.clipboard.writeText(txt).catch(() => { });
+          registrarLog(`${label} copiada`);
+        }
+
+        // ── Helpers ──
+        function registrarLog(msg) { const t = torneio.value; if (!t) return; t.log.push({ ts: agora(), msg }); }
+        function nomeJogador(id) { if (!id || id === '__bye__') return 'BYE'; return torneio.value?.jogadores.find(j => j.id === id)?.nome || id; }
+        function ratingJogador(id) { if (!id) return null; return torneio.value?.jogadores.find(j => j.id === id)?.rating || null; }
+        function tituloJogador(id) { if (!id) return ''; return torneio.value?.jogadores.find(j => j.id === id)?.titulo || ''; }
+        function badgeTitulo(titulo) { return { GM: 'bg-warning text-dark', IM: 'bg-primary', FM: 'bg-success', CM: 'bg-info text-dark', WGM: 'bg-danger', WIM: 'bg-secondary', WFM: 'bg-secondary', NM: 'bg-secondary' }[titulo] || 'bg-secondary'; }
+        function badgeResultado(r) { if (!r) return 'bg-secondary'; if (r === '1-0' || r === 'FF-W') return 'bg-success'; if (r === '0-1' || r === 'FF-B') return 'bg-danger'; if (r === '½-½') return 'bg-primary'; return 'bg-secondary'; }
+        function sistemaNome(s) { return { rr1: 'Round Robin', rr2: 'RR Duplo', swiss: 'Suíço' }[s] || s; }
+        function statusNome(s) { return { setup: 'Configurando', running: 'Em Andamento', tiebreak: 'Desempate', finished: 'Encerrado' }[s] || s; }
+
+        return {
+          torneiosSalvos, torneio, torneioAtivoId, abaAtiva, rodadaAtiva, salvo,
+          telaCheia, telaCheiaSuportada, alternarTelaCheia,
+          tela, filtrosTorneios, filtroTorneios, buscaTorneios, mostrarBusca, torneiosFiltrados,
+          progressoTorneio, irTorneios, abrirTorneio, irClassificacao,
+          bancoPessoas, bancoPessoasFiltrado, sugestoesInscricao,
+          mostrarNovoTorneio, mostrarListaTorneios, mostrarTrocarEmparceiramento,
+          mostrarModalFF, mostrarImportJSON, textoImportJSON, erroImportJSON, modalConfirma,
+          mostrarBancoJogadores, mostrarPerfil, perfilJogador,
+          formNovoTorneio, formJogador, formBanco, listaImportar, buscaJogador,
+          buscaBanco, buscaInscricao,
+          trocarA, trocarB, jogadorEditando, coresArmageddon, formDesempate, ffAlvo,
+          abas, nomesCriterio,
+          statusLabel, statusBadgeClass, rodadasAutoLabel,
+          classificacao, classificacaoFiltrada, labelMetodoDesempate,
+          rodadasNormaisCount, podeGerarRodadaNormal,
+          abrirNovoTorneio, abrirListaTorneios, criarTorneio, carregarTorneio,
+          excluirTorneioLista, confirmarExclusao, calcularRodadasAuto,
+          iniciarTorneio, gerarProximaRodada, gerarRodadaExtra, gerarRodadaDesempate, encerrarTorneio, aplicarEloTorneio,
+          abrirBancoJogadores, adicionarAoBanco, removerDoBanco, inscreverDoBanco,
+          abrirPerfilBanco, abrirPerfilTorneio, variacaoTotal,
+          adicionarJogador, removerJogador, importarJogadores, ordenarPorRating,
+          setResultado, limparResultado, abrirModalFF, rodadaCompleta,
+          partidasConcluidasNaRodada, marcarFFAutomatico,
+          executarTroca, moverCriterio,
+          crossMatriz, celulaCross, aviso, rotuloRodada, numeroRodada,
+          lideresEmpatados, candidatosDesempate, placarDesempateAtual, vencedorDesempate, desempateIndeciso,
+          sortearCoresArmageddon, registrarDesempate,
+          exportarJSON, executarImportJSON, copiarClassificacao, copiarRodada,
+          nomeJogador, ratingJogador, tituloJogador,
+          badgeTitulo, badgeResultado, sistemaNome, statusNome,
+          formatarPts, horaLog,
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+
+</html>
